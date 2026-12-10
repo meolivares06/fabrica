@@ -84,7 +84,8 @@ def recorrer(ctx: ContextoTrabajo, etapas: Mapping[str, Etapa]) -> Trabajo:
         ctx.bus.publicar(Evento.nuevo("etapa_terminada", t.id, **datos))
 
         match r:
-            case Ok():
+            case Ok(cambios=cambios):
+                t = t.reemplazar(**cambios)
                 i += 1
             case Reintentar(volver_a=destino):
                 if destino != "construir":  # volver por hallazgos abre una ronda de corrección
