@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import hashlib
-
 from fabrica.dominio.modelos import Bloquear, Ok, ResultadoEtapa
-from fabrica.etapas._comun import diagnostico, log, worktree
+from fabrica.etapas._comun import diagnostico, huella_preparacion, log, worktree
 from fabrica.puertos import ContextoTrabajo
 
 
@@ -14,12 +12,7 @@ class Preparar:
 
     def ejecutar(self, ctx: ContextoTrabajo) -> ResultadoEtapa:
         wt = worktree(ctx)
-        h = hashlib.sha256()
-        archivos = {p for patron in ctx.config.preparacion.depende_de for p in wt.glob(patron)}
-        for p in sorted(archivos):
-            if p.is_file():
-                h.update(p.relative_to(wt).as_posix().encode() + b"\0" + p.read_bytes())
-        huella = h.hexdigest()
+        huella = huella_preparacion(wt, ctx.config.preparacion.depende_de)
         if huella == ctx.trabajo.hash_preparacion:
             return Ok(cambios={"hash_preparacion": huella})
         ruta = log(ctx, self.nombre)
