@@ -46,11 +46,14 @@ def _id_unidad(titulo: str) -> str:
     return re.split(r"[^\w]", titulo, maxsplit=1)[0].lower()
 
 
-def leer(archivo: Path) -> list[Unidad]:
+def leer(archivo: Path, texto: str | None = None) -> list[Unidad]:
+    """`texto`, si se da, reemplaza al contenido del archivo (p. ej. su versión en un commit)."""
     spec = archivo.parent.name.split("-")[0]
     fases: list[tuple[int, str, list[Tarea]]] = []
     vistos: set[str] = set()
-    for n, linea in enumerate(archivo.read_text(encoding="utf-8").splitlines(), start=1):
+    if texto is None:
+        texto = archivo.read_text(encoding="utf-8")
+    for n, linea in enumerate(texto.splitlines(), start=1):
         if m := FASE.match(linea):
             fases.append((int(m.group(1)), m.group(2).strip(), []))
             continue
