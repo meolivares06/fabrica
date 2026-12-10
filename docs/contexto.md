@@ -162,7 +162,7 @@ Reglas:
 - [ ] Nombre y visibilidad del repo de GitHub (público o privado).
 - [ ] Rama base de los PR del proyecto Angular (`main` o `develop`).
 - [ ] Dónde vive el repo del proyecto Angular (repo propio, recomendado).
-- [ ] Formato de `.fabrica/` (YAML o TOML) y su esquema mínimo.
+- [x] Formato de `.fabrica/`: TOML (`.fabrica/fabrica.toml`, leído con `tomllib`); esquema en `specs/001-nucleo/contracts/fabrica-toml.md`.
 - [ ] PRs apilados (stacked): analizar a futuro. Hoy no se apilan; apilar exige propagar correcciones por la cadena y reapuntar PRs tras cada merge.
 
 ## Próximo paso
