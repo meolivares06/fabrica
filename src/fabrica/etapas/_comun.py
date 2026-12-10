@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+from collections.abc import Sequence
 from pathlib import Path
 
 from fabrica.dominio.modelos import Tarea
@@ -33,3 +35,12 @@ def linea_tarea(t: Tarea) -> str:
     """La tarea como en `tasks.md`, sin la casilla: `T012 [P] [US1] descripción`."""
     marcas = (" [P]" if t.paralela else "") + (f" [{t.historia}]" if t.historia else "")
     return f"{t.id}{marcas} {t.descripcion}"
+
+
+def huella_preparacion(wt: Path, depende_de: Sequence[str]) -> str:
+    """Hash de los archivos que obligan a repetir la preparación si cambian."""
+    h = hashlib.sha256()
+    for p in sorted({p for patron in depende_de for p in wt.glob(patron)}):
+        if p.is_file():
+            h.update(p.relative_to(wt).as_posix().encode() + b"\0" + p.read_bytes())
+    return h.hexdigest()

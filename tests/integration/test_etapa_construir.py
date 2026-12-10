@@ -47,7 +47,7 @@ def test_arma_el_pedido_del_builder(proyecto: Proyecto, dobles: Dobles, tmp_path
         "specs/001-demo/plan.md",
         "Instrucciones del proyecto: usa snake_case.",
         "Estándar: funciones cortas.",
-        "python -m pytest {archivos}",
+        "-m pytest -p no:cacheprovider {archivos}",
         str(ctx.almacen.carpeta(ctx.trabajo.id) / "ronda-0" / "informe.json"),
     ):
         assert esperado in prompt, esperado
@@ -59,7 +59,7 @@ def test_arma_el_pedido_del_builder(proyecto: Proyecto, dobles: Dobles, tmp_path
     assert argv[argv.index("--add-dir") + 1] == str(ctx.almacen.carpeta(ctx.trabajo.id) / "ronda-0")
     denegadas = argv[argv.index("--disallowedTools") + 1]
     assert "Bash(git push:*)" in denegadas and "Bash(gh:*)" in denegadas
-    assert "Bash(python -m pytest:*)" in argv[argv.index("--allowedTools") + 1]
+    assert "-m pytest -p no:cacheprovider:*)" in argv[argv.index("--allowedTools") + 1]
 
 
 def test_registra_consumo_y_eventos_del_agente(
