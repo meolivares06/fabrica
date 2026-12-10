@@ -18,6 +18,10 @@ from fabrica.dominio.modelos import PR, Comando, Consumo, ResultadoEtapa, Trabaj
 EstadoPR = Literal["abierto", "mergeado", "cerrado"]
 
 
+class ErrorRemoto(Exception):
+    """El host de código no respondió o rechazó la operación."""
+
+
 @dataclass(frozen=True)
 class PedidoAgente:
     rol: str
