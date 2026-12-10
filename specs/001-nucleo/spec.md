@@ -34,6 +34,22 @@ caso de referencia para comprobar que la configuración alcanza.
 - **Revisor**: agente sin contexto previo que revisa el PR contra la spec y los estándares.
 - **Orquestador**: la fábrica; verifica, ejecuta el gate y publica.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Cómo trata la fábrica las fases de `tasks.md` sin historia (Setup, Foundational)? → A: Cada
+  fase sin historia es una unidad propia que se corre como una historia (`run 001 setup`), con su
+  bloque y su PR.
+- Q: ¿Qué niveles de severidad usan los hallazgos y cuáles bloquean? → A: P1 (defecto grave o
+  incumple la spec) y P2 (defecto menor o incumple un estándar) bloquean; P3 (sugerencia o
+  pregunta) no bloquea.
+- Q: ¿La fábrica corre el gate sobre la rama base limpia antes del builder? → A: Sí; si falla,
+  bloquea antes del builder con el diagnóstico.
+- Q: ¿Qué disciplina de pruebas sigue el builder? → A: TDD estricto rojo → verde → refactor: cada
+  cambio de comportamiento llega con un commit de prueba que falla y otro que la hace pasar; el
+  orquestador lo comprueba commit por commit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Llevar una historia hasta un PR en borrador con gate en verde (Priority: P1)
@@ -58,7 +74,8 @@ cuyas casillas de `tasks.md` están marcadas solo para las tareas hechas.
    gate) y no crea rama ni llama al agente hasta que la persona lo aprueba.
 2. **Given** un plan aprobado, **When** la fábrica prepara el bloque, **Then** crea un worktree y
    una rama nueva desde la rama base actualizada y ejecuta los comandos de preparación antes del
-   builder; si alguno falla, bloquea antes de llamar al builder y guarda el diagnóstico.
+   builder; si alguno falla, bloquea antes de llamar al builder y guarda el diagnóstico. Después
+   corre el gate sobre la base limpia; si falla, bloquea sin llamar al builder.
 3. **Given** que el builder terminó, **When** el orquestador verifica, **Then** comprueba con
    evidencia (estado del repositorio, commits nuevos, casillas de `tasks.md`) que cada tarea del
    bloque está hecha y que no hay cambios sin commit ni fuera del worktree.
@@ -97,6 +114,11 @@ Playwright o borra un `*.spec.ts`, la fábrica rechaza el bloque y nombra el arc
 4. **Given** un `.fabrica/` que no declara patrones de archivos de prueba ni marcadores de
    debilitamiento, **When** la persona corre `run`, **Then** la fábrica se niega a empezar y
    explica qué falta.
+5. **Given** un commit que cambia código de producción sin un commit rojo previo en el bloque,
+   **When** el orquestador verifica, **Then** rechaza el intento citando el commit.
+6. **Given** un commit rojo cuyas pruebas nuevas ya pasan, o un refactor que cambia pruebas,
+   **When** el orquestador corre las pruebas puntuales commit por commit, **Then** rechaza el
+   intento citando el commit y la prueba.
 
 ---
 
@@ -223,8 +245,10 @@ código del núcleo.
 
 ### Edge Cases
 
-- `tasks.md` mal formado, sin la historia pedida o con todas sus tareas ya marcadas: la fábrica
+- `tasks.md` mal formado, sin la unidad pedida o con todas sus tareas ya marcadas: la fábrica
   lo informa sin crear trabajo.
+- Se pide `run 001 US1` con tareas pendientes de Setup o Foundational en la rama base: se niega e
+  indica qué fase correr primero.
 - Ya existe un trabajo activo o un PR sin mergear para esa historia: `run` retoma ese trabajo en
   lugar de crear otro.
 - La rama base avanzó mientras el bloque estaba en curso: la fábrica no reescribe historia
@@ -252,7 +276,9 @@ código del núcleo.
 - **FR-001**: La fábrica MUST ejecutarse desde el checkout del proyecto objetivo y leer su
   configuración de la carpeta `.fabrica/`: rama base, comandos de preparación, comandos del gate
   (con tiempo máximo por comando), patrones de archivos de prueba, marcadores de pruebas
-  debilitadas, prompts y estándares por rol, modelo por rol y pipeline de etapas.
+  debilitadas, comando para correr pruebas puntuales por archivo, rutas exentas de TDD (p. ej.
+  configuración, estilos, documentación), prompts y estándares por rol, modelo por rol y pipeline
+  de etapas.
 - **FR-002**: La fábrica MUST validar `.fabrica/` antes de cualquier efecto (rama, agente, red) y
   rechazar configuraciones incompletas o inválidas con un mensaje que indique el campo.
 - **FR-003**: El motor MUST NOT contener valores propios de un stack (comandos, extensiones,
@@ -264,25 +290,36 @@ código del núcleo.
 **Lectura del `tasks.md` y plan**
 
 - **FR-005**: La fábrica MUST leer el `tasks.md` de la spec indicada, identificar las tareas de
-  la historia pedida (por su etiqueta de historia y su fase) y su estado `[ ]`/`[X]`, y rechazar
-  un archivo que no pueda interpretar indicando la línea.
-- **FR-006**: En el MVP el plan de una historia MUST ser un único bloque con todas sus tareas
+  la unidad pedida y su estado `[ ]`/`[X]`, y rechazar un archivo que no pueda interpretar
+  indicando la línea. Una **unidad** es una historia (por su etiqueta, p. ej. `US1`) o una fase
+  sin historia (p. ej. Setup, Foundational), que se nombra por su fase (`run 001 setup`).
+- **FR-006**: En el MVP el plan de una unidad MUST ser un único bloque con todas sus tareas
   pendientes, en el orden de `tasks.md`.
+- **FR-006a**: `run` MUST negarse a empezar una unidad mientras alguna fase sin historia anterior
+  a ella en `tasks.md` tenga tareas pendientes en la rama base, e indicar cuál.
 - **FR-007**: La fábrica MUST mostrar el plan y esperar la aprobación explícita de la persona
   antes de crear ramas o llamar agentes, y MUST registrar la aprobación en el estado.
 
 **Ejecución del bloque**
 
 - **FR-008**: Para cada bloque, la fábrica MUST crear un worktree y una rama nueva desde la rama
-  base actualizada del remoto, con un nombre que identifique spec, historia y bloque.
+  base actualizada del remoto, con un nombre que identifique spec, unidad y bloque.
 - **FR-009**: Antes del builder, la fábrica MUST ejecutar en el worktree los comandos de
   preparación declarados (para Angular: instalar dependencias y comprobar que el navegador e2e
   arranca). Si alguno falla, MUST bloquear antes de llamar al builder y guardar el diagnóstico.
   La preparación se reutiliza mientras no cambien los archivos que la condicionan, declarados en
   `.fabrica/`.
+- **FR-009a**: Después de la preparación y antes del builder, la fábrica MUST correr el gate sobre
+  la rama base limpia. Si falla, MUST bloquear con el diagnóstico sin llamar al builder. El
+  resultado se reutiliza mientras no cambie el commit de la base.
 - **FR-010**: El builder MUST recibir las tareas del bloque, las secciones de la spec que las
   definen, el plan técnico y los estándares del proyecto, y MUST trabajar solo en el worktree.
-  Hace un commit por tarea y marca sus casillas.
+  Marca las casillas de las tareas que completa.
+- **FR-010a**: El builder MUST seguir TDD estricto (rojo → verde → refactor) para todo cambio de
+  comportamiento: (1) un commit **rojo** que agrega o cambia pruebas, que fallan; (2) un commit
+  **verde** con el código mínimo que las hace pasar; (3) opcionalmente, un commit **refactor**
+  que no cambia pruebas y las mantiene en verde. Un commit que cambia código de producción fuera
+  de las rutas exentas MUST ir precedido en el bloque por su commit rojo.
 - **FR-011**: Ningún agente MUST tener acceso a push, a la CLI del host de código ni a otros
   efectos externos. Solo el orquestador publica.
 - **FR-012**: Si a un agente le falta una definición, MUST poder declararse bloqueado con una
@@ -296,8 +333,13 @@ código del núcleo.
 - **FR-014**: El orquestador MUST rechazar el intento si el diff agrega un marcador de prueba
   debilitada declarado en `.fabrica/`, o borra o vacía un archivo que coincide con los patrones de
   prueba, citando archivo y línea.
-- **FR-015**: La verificación y el control anti-debilitamiento MUST ejecutarse siempre; la
-  fábrica MUST negarse a correr un pipeline que los omita.
+- **FR-014a**: El orquestador MUST verificar el ciclo TDD commit por commit, corriendo las pruebas
+  puntuales de cada par: en el commit rojo las pruebas nuevas o cambiadas MUST fallar, y en el
+  commit verde (y en el refactor, si existe) MUST pasar. MUST rechazar el intento si una prueba
+  ya pasaba en su commit rojo, si falta el commit rojo de un cambio de producción o si un
+  refactor cambia pruebas, citando el commit.
+- **FR-015**: La verificación, el control anti-debilitamiento y la verificación TDD MUST
+  ejecutarse siempre; la fábrica MUST negarse a correr un pipeline que los omita.
 
 **Gate**
 
@@ -328,7 +370,9 @@ código del núcleo.
   la completitud del contraste. Si el informe es inválido, MUST pedir una corrección en la misma
   sesión una vez; si sigue inválido, MUST bloquear.
 - **FR-023**: El veredicto MUST decidirlo el orquestador según la severidad de los hallazgos
-  abiertos, no el revisor.
+  abiertos, no el revisor. Severidades: **P1** (defecto grave o incumple la spec) y **P2**
+  (defecto menor o incumple un estándar) bloquean; **P3** (sugerencia o pregunta) queda
+  registrado sin bloquear. El orquestador MUST rechazar un hallazgo con otra severidad.
 - **FR-024**: Si el revisor modifica el worktree, la fábrica MUST bloquear y conservar los
   cambios.
 - **FR-025**: La fábrica MUST publicar en el PR un comentario por ronda con los hallazgos y el
@@ -336,9 +380,9 @@ código del núcleo.
 
 **Corrección**
 
-- **FR-026**: Para cada hallazgo de comportamiento que bloquea, el builder MUST entregar un commit
-  con una prueba que falla y otro con el arreglo. El orquestador MUST comprobarlo ejecutando la
-  prueba sobre ambos commits. Un hallazgo que no es de comportamiento (p. ej. documentación o
+- **FR-026**: Para cada hallazgo de comportamiento que bloquea, el builder MUST seguir el mismo
+  ciclo de FR-010a (commit rojo con la prueba que reproduce el defecto y commit verde con el
+  arreglo), y el orquestador MUST verificarlo como en FR-014a. Un hallazgo que no es de comportamiento (p. ej. documentación o
   nombres) puede corregirse en un solo commit; el revisor lo marca así en el hallazgo.
 - **FR-027**: Tras cada corrección, la fábrica MUST correr verificación y gate, publicar los
   commits y lanzar una ronda incremental que verifique los hallazgos abiertos y revise solo lo que
@@ -352,7 +396,7 @@ código del núcleo.
   modo que `run` o `rework` lo retomen desde la última etapa completa.
 - **FR-030**: Las publicaciones (push, PR, comentarios, cambio a listo) MUST ser idempotentes: un
   reintento no crea PRs ni comentarios duplicados.
-- **FR-031**: La fábrica MUST ofrecer los comandos `run <spec> <historia>`, `status`,
+- **FR-031**: La fábrica MUST ofrecer los comandos `run <spec> <unidad>`, `status`,
   `rework <id> ["<respuesta>"]`, `merged <id>` y `board`. La CLI MUST NOT tener lógica propia:
   traduce argumentos a casos de uso de la capa de aplicación.
 - **FR-032**: `merged` MUST verificar en el host de código que el PR está mergeado antes de
@@ -404,8 +448,9 @@ código del núcleo.
 
 - **Configuración del proyecto**: lo declarado en `.fabrica/` (rama base, preparación, gate,
   patrones de prueba y marcadores, prompts, estándares, modelos, pipeline).
-- **Historia**: conjunto de tareas de `tasks.md` con la misma etiqueta de historia, con su estado.
-- **Plan**: bloques de una historia (en el MVP, uno) con su aprobación humana.
+- **Unidad**: lo que corre `run`: una historia (tareas con la misma etiqueta de historia) o una
+  fase sin historia de `tasks.md`, con su estado.
+- **Plan**: bloques de una unidad (en el MVP, uno) con su aprobación humana.
 - **Bloque**: tareas que se entregan en un PR; tiene rama, worktree y estado (pendiente, en
   curso, listo, mergeado, bloqueado).
 - **Trabajo**: ejecución de un bloque; tiene ID, etapa actual, intentos, rondas, respuestas de
@@ -437,6 +482,9 @@ código del núcleo.
   costo.
 - **SC-008**: Una etapa nueva se agrega al pipeline sin modificar ningún archivo del núcleo.
 - **SC-009**: Pasar a un proyecto con otro stack requiere cambiar solo `.fabrica/`, no el motor.
+- **SC-010**: El 100 % de los commits de la fábrica que cambian código de producción fuera de las
+  rutas exentas tienen antes un commit rojo verificado, y un ciclo TDD inválido (prueba que ya
+  pasaba, rojo faltante, refactor que cambia pruebas) nunca llega al PR.
 
 ## Assumptions
 
@@ -445,11 +493,10 @@ código del núcleo.
   mismos comandos.
 - El host de código del MVP es GitHub; el agente del MVP es Claude Code. Ambos entran por sus
   contratos.
-- Historias de a una por proyecto y por máquina; no hay coordinación entre máquinas.
+- Unidades de a una por proyecto y por máquina; no hay coordinación entre máquinas.
 - Una historia del piloto cabe en un PR revisable; el corte por tamaño llega en 002.
 - La aprobación del plan se pide en la terminal al correr `run`, o con una opción explícita para
   uso no interactivo.
-- Severidades de hallazgos: bloquea / no bloquea, con los niveles concretos definidos en el plan.
 - El builder ejecuta pruebas puntuales; las suites completas quedan para el gate.
 - Fuera de alcance: planificador y validación de propuestas (002), dependencias entre tareas o
   historias, `--area` y bloques que esperan aprobación (003), tablero completo, `--verbose` y
