@@ -32,6 +32,8 @@ def _emitir(evento: dict[str, object]) -> None:
 
 
 def main() -> int:
+    # como el comando real, siempre UTF-8 (en Windows un pipe usaría cp1252)
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     guion = json.loads(Path(os.environ["FABRICA_GUION_CLAUDE"]).read_text(encoding="utf-8"))
     cwd = Path.cwd()
     sesion = guion.get("sesion", "sesion-falsa")
