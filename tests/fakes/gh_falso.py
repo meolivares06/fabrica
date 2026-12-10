@@ -42,6 +42,7 @@ def _campos(pr: dict[str, Any], json_: str | None) -> dict[str, Any]:
 def main(argv: list[str]) -> int:
     # como el comando real, siempre UTF-8 (en Windows un pipe usaría cp1252)
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    sys.stdin.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     ruta = Path(os.environ["FABRICA_ESTADO_GH"])
     estado = _cargar(ruta)
     p = argparse.ArgumentParser(prog="gh")
