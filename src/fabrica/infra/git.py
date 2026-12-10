@@ -52,8 +52,13 @@ def eliminar_worktree(repo: Path, ruta: Path) -> None:
     _git(repo, "worktree", "remove", "--force", str(ruta))
 
 
+def pendientes(cwd: Path) -> list[str]:
+    """Cambios sin commit, uno por línea de `git status --porcelain`."""
+    return _git(cwd, "status", "--porcelain", "--untracked-files=all").splitlines()
+
+
 def estado_limpio(cwd: Path) -> bool:
-    return _git(cwd, "status", "--porcelain") == ""
+    return not pendientes(cwd)
 
 
 def commits_desde(cwd: Path, desde: str) -> list[Commit]:
