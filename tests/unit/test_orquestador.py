@@ -169,3 +169,14 @@ def test_al_retomar_usa_el_pipeline_y_la_etapa_guardados(
     t = recorrer(ctx, _etapas(reg, "construir", "verificar", "gate"))
     assert reg == ["verificar", "gate"]
     assert t.pipeline == ("construir", "verificar", "gate")
+
+
+def test_aplica_los_cambios_de_ok_y_los_guarda(proyecto: Path, almacen: AlmacenJson) -> None:
+    reg: list[str] = []
+    pipeline = ("preparar", "construir")
+    etapas = _etapas(reg, *pipeline, preparar=[Ok(cambios={"hash_preparacion": "h1"})])
+    t = recorrer(_ctx(proyecto, almacen, pipeline), etapas)
+    assert etapas["construir"].vistos[0].hash_preparacion == "h1"
+    assert t.hash_preparacion == "h1"
+    guardado = almacen.cargar(t.id)
+    assert guardado is not None and guardado.hash_preparacion == "h1"
