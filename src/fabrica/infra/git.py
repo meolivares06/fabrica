@@ -41,6 +41,10 @@ def sha(cwd: Path, ref: str = "HEAD") -> str:
     return _git(cwd, "rev-parse", ref).strip()
 
 
+def fetch(cwd: Path, rama: str) -> None:
+    _git(cwd, "fetch", "-q", "origin", rama)
+
+
 def crear_worktree(repo: Path, ruta: Path, rama: str, base: str) -> str:
     """Crea la rama desde `origin/<base>` actualizado y devuelve el SHA de partida."""
     _git(repo, "fetch", "-q", "origin", base)
