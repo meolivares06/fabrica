@@ -79,8 +79,8 @@ las historias.
 
 - [X] T022 [P] Escribir la batería de contrato de `AlmacenEstado` en `tests/contract/contrato_almacen.py` (función reutilizable por cualquier implementación) y su uso en `tests/contract/test_almacen_json.py`: guardar/cargar idénticos, `listar`, eventos en orden, consumo agregado, y un fallo simulado durante `guardar` deja la versión anterior intacta
 - [X] T023 Implementar `src/fabrica/adaptadores/almacen_json.py`: `job.json` atómico (temporal + `os.replace`), `eventos.jsonl` y `consumo.jsonl` solo agregar, `carpeta(id)` con `logs/` y `ronda-<n>/` (research.md R-8; data-model.md Trabajo.*, Registro de consumo)
-- [ ] T024 [P] Escribir la batería de contrato de `BusEventos` en `tests/contract/contrato_bus.py` y `tests/contract/test_bus_memoria.py`: cada evento publicado queda en el almacén y llega a cada suscriptor en orden
-- [ ] T025 Implementar `src/fabrica/adaptadores/bus_memoria.py`
+- [X] T024 [P] Escribir la batería de contrato de `BusEventos` en `tests/contract/contrato_bus.py` y `tests/contract/test_bus_memoria.py`: cada evento publicado queda en el almacén y llega a cada suscriptor en orden
+- [X] T025 Implementar `src/fabrica/adaptadores/bus_memoria.py`
 - [ ] T026 [P] Escribir pruebas del bloqueo en `tests/unit/test_lock.py`: un segundo `adquirir` sobre el mismo trabajo falla; un lock con PID inexistente se considera huérfano y se reemplaza (FR-033)
 - [ ] T027 Implementar `src/fabrica/infra/lock.py` con `os.open(O_CREAT | O_EXCL)` (research.md R-8)
 
