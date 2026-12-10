@@ -48,11 +48,22 @@ def main(argv: list[str]) -> int:
     p.add_argument("grupo")
     p.add_argument("accion")
     p.add_argument("objetivo", nargs="?")
-    for opcion in ("--head", "--base", "--title", "--body", "--json", "--state", "-X"):
+    for opcion in (
+        "--head",
+        "--base",
+        "--title",
+        "--body",
+        "--body-file",
+        "--json",
+        "--state",
+        "-X",
+    ):
         p.add_argument(opcion)
     p.add_argument("--draft", action="store_true")
     p.add_argument("--paginate", action="store_true")
     a, _ = p.parse_known_args(argv)
+    if a.body_file == "-":
+        a.body = sys.stdin.read()
 
     if a.grupo == "api":
         m = re.search(r"/issues/(\d+)/comments$", a.accion)
