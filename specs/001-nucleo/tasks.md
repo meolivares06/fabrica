@@ -65,8 +65,8 @@ las historias.
 - [X] T013 Implementar `src/fabrica/config.py` con `tomllib`: `cargar(raiz) -> Configuracion` y error `ConfiguracionInvalida(campo, motivo)`, cubriendo las reglas de data-model.md Configuracion.rama_base, data-model.md Configuracion.gate.comandos, data-model.md Configuracion.preparacion.comandos, data-model.md Configuracion.pruebas.globs, data-model.md Configuracion.pruebas.marcadores_debilitamiento, data-model.md Configuracion.pruebas.puntuales, data-model.md Configuracion.tdd.exentas, data-model.md Configuracion.modelos.builder/revisor/planificador, data-model.md Configuracion.agentes.<rol>.prompt/estandares, data-model.md Configuracion.topes.intentos_construccion/rondas_correccion, data-model.md Configuracion.tablero.puerto y data-model.md Comando.timeout_s (FR-001, FR-002, FR-034)
 - [X] T014 [P] Escribir pruebas en `tests/unit/test_config_pipeline.py`: rechaza un nombre de etapa no registrado o repetido, `verificar` después de `gate` o `publicar`, y `revisar` ausente o después de `listo` (data-model.md Configuracion.pipeline, FR-015)
 - [X] T015 Implementar la validación del pipeline contra un registro de nombres en `src/fabrica/config.py` (data-model.md Configuracion.pipeline)
-- [ ] T016 [P] Escribir pruebas en `tests/unit/test_config_estado_ignorado.py`: si `.fabrica/estado/` no está ignorado por git en el proyecto, la carga falla con un mensaje claro (FR-004)
-- [ ] T017 Implementar la comprobación con `git check-ignore` en `src/fabrica/config.py`
+- [X] T016 [P] Escribir pruebas en `tests/unit/test_config_estado_ignorado.py`: si `.fabrica/estado/` no está ignorado por git en el proyecto, la carga falla con un mensaje claro (FR-004)
+- [X] T017 Implementar la comprobación con `git check-ignore` en `src/fabrica/config.py`
 
 ### tasks.md
 
