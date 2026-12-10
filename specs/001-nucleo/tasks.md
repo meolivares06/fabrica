@@ -81,8 +81,8 @@ las historias.
 - [X] T023 Implementar `src/fabrica/adaptadores/almacen_json.py`: `job.json` atómico (temporal + `os.replace`), `eventos.jsonl` y `consumo.jsonl` solo agregar, `carpeta(id)` con `logs/` y `ronda-<n>/` (research.md R-8; data-model.md Trabajo.*, Registro de consumo)
 - [X] T024 [P] Escribir la batería de contrato de `BusEventos` en `tests/contract/contrato_bus.py` y `tests/contract/test_bus_memoria.py`: cada evento publicado queda en el almacén y llega a cada suscriptor en orden
 - [X] T025 Implementar `src/fabrica/adaptadores/bus_memoria.py`
-- [ ] T026 [P] Escribir pruebas del bloqueo en `tests/unit/test_lock.py`: un segundo `adquirir` sobre el mismo trabajo falla; un lock con PID inexistente se considera huérfano y se reemplaza (FR-033)
-- [ ] T027 Implementar `src/fabrica/infra/lock.py` con `os.open(O_CREAT | O_EXCL)` (research.md R-8)
+- [X] T026 [P] Escribir pruebas del bloqueo en `tests/unit/test_lock.py`: un segundo `adquirir` sobre el mismo trabajo falla; un lock con PID inexistente se considera huérfano y se reemplaza (FR-033)
+- [X] T027 Implementar `src/fabrica/infra/lock.py` con `os.open(O_CREAT | O_EXCL)` (research.md R-8)
 
 ### git
 
