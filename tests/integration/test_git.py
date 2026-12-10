@@ -101,3 +101,18 @@ def test_eliminar_worktree(repos: Repos, wt: Path) -> None:
     g.eliminar_worktree(repos.local, wt)
     assert not wt.exists()
     assert wt.as_posix() not in git(repos.local, "worktree", "list").replace("\\", "/")
+
+
+def test_conflictos_con_la_base(repos: Repos, wt: Path, tmp_path: Path) -> None:
+    commit(wt, {"src/app.py": "x = 2\n"}, "feat: x")
+    assert g.conflictos(wt, repos.base) == []
+    otro = tmp_path / "otro"
+    git(tmp_path, "clone", "-q", str(repos.remoto), str(otro))
+    git(otro, "config", "user.email", "o@fabrica.invalid")
+    git(otro, "config", "user.name", "Otro")
+    commit(otro, {"README.md": "# otro\n"}, "docs: sin conflicto")
+    git(otro, "push", "-q", "origin", repos.base)
+    assert g.conflictos(wt, repos.base) == []
+    commit(otro, {"src/app.py": "x = 3\n"}, "feat: x distinto")
+    git(otro, "push", "-q", "origin", repos.base)
+    assert g.conflictos(wt, repos.base) == ["src/app.py"]
