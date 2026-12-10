@@ -96,8 +96,8 @@ las historias.
 - [X] T032 Implementar `src/fabrica/aplicacion/orquestador.py` (research.md R-7) con topes y pipeline fijo del trabajo (data-model.md Trabajo.intentos_construccion, data-model.md Trabajo.ronda, data-model.md Trabajo.pipeline, data-model.md Trabajo.bloqueo)
 - [X] T033 Escribir pruebas en `tests/unit/test_arranque.py`: `arranque` registra las etapas e implementaciones iniciales; cada nombre del pipeline de la config se resuelve a su etapa; un nombre no registrado falla con mensaje claro (FR-036, FR-037)
 - [X] T034 Implementar el registro de etapas e implementaciones en `src/fabrica/arranque.py` (único lugar que importa adaptadores concretos) (FR-036)
-- [ ] T035 [P] Escribir pruebas en `tests/unit/test_cli.py`: cada subcomando de contracts/cli.md llama a su caso de uso con los argumentos parseados y devuelve el código de salida del caso de uso; error de configuración → código 1
-- [ ] T036 Implementar `src/fabrica/cli.py` con `argparse` sin lógica propia y stubs de casos de uso en `src/fabrica/aplicacion/casos_uso.py` (FR-031)
+- [X] T035 [P] Escribir pruebas en `tests/unit/test_cli.py`: cada subcomando de contracts/cli.md llama a su caso de uso con los argumentos parseados y devuelve el código de salida del caso de uso; error de configuración → código 1
+- [X] T036 Implementar `src/fabrica/cli.py` con `argparse` sin lógica propia y stubs de casos de uso en `src/fabrica/aplicacion/casos_uso.py` (FR-031)
 
 ### Dobles de herramientas externas
 
