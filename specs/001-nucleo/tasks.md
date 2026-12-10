@@ -161,14 +161,14 @@ queda bloqueado (código 2).
 ### Tests for User Story 2 ⚠️
 
 - [X] T060 [P] [US2] Escribir pruebas en `tests/unit/test_debilitamiento.py`: detecta en líneas agregadas de archivos de prueba cada marcador de `pruebas.marcadores_debilitamiento` (ejemplos Angular: `xit(`, `xdescribe(`, `fit(`, `fdescribe(`, `.skip(`, `.only(`, `test.fixme(`; ejemplo Python: `@pytest.mark.skip`), ignora archivos que no son de prueba, y detecta archivos de prueba borrados o vaciados; cada hallazgo trae archivo, línea y marcador (data-model.md Configuracion.pruebas.globs, Configuracion.pruebas.marcadores_debilitamiento, FR-014)
-- [ ] T061 [P] [US2] Escribir pruebas en `tests/unit/test_tdd_clasificacion.py`: clasifica archivos en pruebas/producción/exentos por globs; lee el trailer `TDD:`; acepta rojo → verde → refactor; rechaza rojo con producción, verde o refactor con pruebas, producción sin rojo previo, refactor sin verde previo y commit sin trailer que toca producción (data-model.md Commit clasificado.tipo, Configuracion.tdd.exentas, FR-010a)
+- [X] T061 [P] [US2] Escribir pruebas en `tests/unit/test_tdd_clasificacion.py`: clasifica archivos en pruebas/producción/exentos por globs; lee el trailer `TDD:`; acepta rojo → verde → refactor; rechaza rojo con producción, verde o refactor con pruebas, producción sin rojo previo, refactor sin verde previo y commit sin trailer que toca producción (data-model.md Commit clasificado.tipo, Configuracion.tdd.exentas, FR-010a)
 - [ ] T062 [P] [US2] Escribir pruebas de integración en `tests/integration/test_tdd_ejecucion.py` con un repo temporal en Python y `pruebas.puntuales = uv run pytest {archivos}`: un rojo cuya prueba falla y un verde que la pasa se aceptan; un rojo cuya prueba ya pasa se rechaza citando el commit; un refactor que rompe la prueba se rechaza; repite la preparación si cambian los archivos de `preparacion.depende_de` entre commits; al final el worktree vuelve a la rama (data-model.md Configuracion.pruebas.puntuales, FR-014a)
 - [ ] T063 [US2] Escribir la prueba de integración en `tests/integration/test_run_us2.py`: cada guion inválido produce `Reintentar` con el motivo citado y, al tercer intento, `Bloquear` con código de salida 2
 
 ### Implementation for User Story 2
 
 - [X] T064 [P] [US2] Implementar `src/fabrica/dominio/debilitamiento.py` (data-model.md Configuracion.pruebas.globs, data-model.md Configuracion.pruebas.marcadores_debilitamiento)
-- [ ] T065 [P] [US2] Implementar la clasificación y las reglas en `src/fabrica/dominio/tdd.py` (research.md R-6) (data-model.md Commit clasificado.tipo, data-model.md Configuracion.tdd.exentas)
+- [X] T065 [P] [US2] Implementar la clasificación y las reglas en `src/fabrica/dominio/tdd.py` (research.md R-6) (data-model.md Commit clasificado.tipo, data-model.md Configuracion.tdd.exentas)
 - [ ] T066 [US2] Implementar la ejecución commit por commit (checkout detached, pruebas puntuales por glob con `{archivos}`, preparación condicionada, vuelta a la rama) en `src/fabrica/etapas/verificar.py` usando `src/fabrica/dominio/tdd.py` (data-model.md Configuracion.pruebas.puntuales, data-model.md Configuracion.preparacion.depende_de)
 - [ ] T067 [US2] Integrar debilitamiento y TDD en `src/fabrica/etapas/verificar.py` como controles que no se pueden desactivar (FR-015)
 
