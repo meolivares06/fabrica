@@ -10,7 +10,9 @@ from fabrica.dominio.modelos import Tarea, Unidad
 FASE = re.compile(r"^## Phase (\d+): (.+)$")
 HISTORIA = re.compile(r"^User Story (\d+)\b")
 TAREA = re.compile(r"^- \[( |x|X)\] (T\d{3,})( \[P\])?( \[(US\d+)\])? (.+)$")
-CASILLA = re.compile(r"^- \[.\]")
+# Una casilla real, o una marca de un carácter seguida de un ID (p. ej. «- [?] T008»).
+# Así no confunde notas como «- [P] tasks = …» de la plantilla.
+CASILLA = re.compile(r"^- \[([ xX]\]|.\] T\d)")
 
 
 class TasksMdInvalido(Exception):
