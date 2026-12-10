@@ -219,6 +219,27 @@ def _agentes(d: Mapping[str, Any], carpeta: Path) -> dict[str, Agente]:
     return res
 
 
+def _pipeline(v: Any, registradas: Collection[str]) -> tuple[str, ...]:
+    """Etapas registradas, sin repetir, y con los controles obligatorios en orden (FR-015)."""
+    p = _textos(v, "pipeline", True)
+
+    def error(motivo: str) -> ConfiguracionInvalida:
+        return ConfiguracionInvalida("pipeline", motivo)
+
+    for e in p:
+        if e not in registradas:
+            raise error(f"etapa no registrada: {e!r}")
+    if len(set(p)) != len(p):
+        raise error("hay etapas repetidas")
+    for obligatoria in ("verificar", "revisar"):
+        if obligatoria not in p:
+            raise error(f"falta la etapa obligatoria {obligatoria!r}")
+    for antes, despues in (("verificar", "gate"), ("verificar", "publicar"), ("revisar", "listo")):
+        if despues in p and p.index(antes) > p.index(despues):
+            raise error(f"{antes!r} tiene que ir antes de {despues!r}")
+    return p
+
+
 def cargar(
     raiz: Path,
     etapas: Collection[str],
@@ -270,7 +291,7 @@ def cargar(
     return Configuracion(
         raiz=raiz,
         rama_base=_texto(_obligatorio(d, "rama_base", "rama_base"), "rama_base"),
-        pipeline=_textos(_obligatorio(d, "pipeline", "pipeline"), "pipeline", True),
+        pipeline=_pipeline(_obligatorio(d, "pipeline", "pipeline"), etapas),
         preparacion=Preparacion(
             comandos=_comandos(prep.get("comandos", []), "preparacion.comandos", False),
             depende_de=_textos(prep.get("depende_de", []), "preparacion.depende_de"),
