@@ -100,6 +100,19 @@ def checkout(cwd: Path, rama: str) -> None:
     _git(cwd, "checkout", "-q", rama)
 
 
+def conflictos(cwd: Path, base: str) -> list[str]:
+    """Archivos en conflicto entre HEAD y `origin/<base>` actualizado, sin tocar el worktree."""
+    _git(cwd, "fetch", "-q", "origin", base)
+    r = _correr(
+        cwd, "merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", f"origin/{base}"
+    )
+    if r.returncode == 0:
+        return []
+    if r.returncode == 1:
+        return [linea for linea in r.stdout.splitlines()[1:] if linea]
+    raise ErrorGit(f"git merge-tree: {r.stderr.strip()}")
+
+
 def push(cwd: Path, rama: str) -> None:
     """Sin `--force`: si el remoto rechaza, se lanza `ErrorGit` y no se reescribe historia."""
     _git(cwd, "push", "-q", "-u", "origin", rama)
