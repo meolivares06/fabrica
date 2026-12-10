@@ -7,11 +7,27 @@ from pathlib import Path
 
 from fabrica.adaptadores.almacen_json import AlmacenJson
 from fabrica.adaptadores.bus_memoria import BusMemoria
+from fabrica.adaptadores.claude_code import ClaudeCode
+from fabrica.adaptadores.gate_shell import GateShell
+from fabrica.adaptadores.github_gh import GithubGh
 from fabrica.config import Configuracion, ConfiguracionInvalida, cargar
-from fabrica.puertos import AlmacenEstado, BusEventos, Etapa
+from fabrica.etapas.construir import Construir
+from fabrica.etapas.gate import Gate as EtapaGate
+from fabrica.etapas.gate_base import GateBase
+from fabrica.etapas.preparar import Preparar
+from fabrica.etapas.publicar import Publicar
+from fabrica.etapas.verificar import Verificar
+from fabrica.puertos import Agente, AlmacenEstado, BusEventos, Etapa, Gate, RepositorioRemoto
 
 # Nombre de etapa → fábrica. Una etapa nueva entra agregando una línea aquí (constitución IX).
-ETAPAS: dict[str, Callable[[], Etapa]] = {}
+ETAPAS: dict[str, Callable[[], Etapa]] = {
+    "preparar": Preparar,
+    "gate_base": GateBase,
+    "construir": Construir,
+    "verificar": Verificar,
+    "gate": EtapaGate,
+    "publicar": Publicar,
+}
 
 
 def configuracion(
@@ -37,3 +53,15 @@ def almacen(raiz: Path) -> AlmacenEstado:
 
 def bus(almacen: AlmacenEstado) -> BusEventos:
     return BusMemoria(almacen)
+
+
+def agente() -> Agente:
+    return ClaudeCode()
+
+
+def remoto(raiz: Path) -> RepositorioRemoto:
+    return GithubGh(raiz)
+
+
+def gate() -> Gate:
+    return GateShell()

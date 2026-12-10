@@ -129,7 +129,7 @@ solo para las tareas hechas.
 - [X] T045 [P] [US1] Escribir pruebas de la etapa verificar (básica) en `tests/integration/test_etapa_verificar.py`: rechaza worktree sucio, ausencia de commits nuevos, tarea marcada sin cambios, casilla marcada fuera del bloque; devuelve `Reintentar(volver_a="construir")` con el diagnóstico (FR-013)
 - [X] T046 [P] [US1] Escribir pruebas de la etapa gate en `tests/integration/test_etapa_gate.py`: un fallo devuelve `Reintentar(volver_a="construir")` con la salida del comando; en verde guarda el resultado por SHA (FR-016, FR-017)
 - [X] T047 [P] [US1] Escribir pruebas de la etapa publicar en `tests/integration/test_etapa_publicar.py`: hace push y abre PR en borrador contra `rama_base` con las tareas en el cuerpo; no repite push ni PR si `publicaciones` ya tiene el SHA ; si el host rechaza el push o marca conflicto con la base, `Bloquear` con el motivo sin reescribir historia (caso límite «La rama base avanzó…») (data-model.md Trabajo.publicaciones, FR-018, FR-030)
-- [ ] T048 [US1] Escribir la prueba de integración del caso de uso en `tests/integration/test_run_us1.py`: sin aprobación no crea rama (código 4, data-model.md Trabajo.plan_aprobado_en); con `--aprobar` recorre preparar → gate_base → construir → verificar → gate → publicar y deja un PR en borrador; una unidad sin tareas pendientes no crea trabajo; una fase sin historia anterior con tareas pendientes en la base impide empezar (FR-006a)
+- [X] T048 [US1] Escribir la prueba de integración del caso de uso en `tests/integration/test_run_us1.py`: sin aprobación no crea rama (código 4, data-model.md Trabajo.plan_aprobado_en); con `--aprobar` recorre preparar → gate_base → construir → verificar → gate → publicar y deja un PR en borrador; una unidad sin tareas pendientes no crea trabajo; una fase sin historia anterior con tareas pendientes en la base impide empezar (FR-006a)
 
 ### Implementation for User Story 1
 
@@ -143,7 +143,7 @@ solo para las tareas hechas.
 - [X] T056 [US1] Implementar `src/fabrica/etapas/verificar.py` con las comprobaciones de FR-013
 - [X] T057 [P] [US1] Implementar `src/fabrica/etapas/gate.py`
 - [X] T058 [US1] Implementar `src/fabrica/etapas/publicar.py` (data-model.md Trabajo.publicaciones); push sin `--force`
-- [ ] T059 [US1] Implementar el caso de uso `run` en `src/fabrica/aplicacion/casos_uso.py`: carga config y unidad, arma el plan (un bloque, FR-006), lo muestra y pide aprobación (o `--aprobar`), crea o retoma el trabajo, adquiere el lock y delega en el orquestador; registra las etapas de US1 en `src/fabrica/arranque.py` (data-model.md Trabajo.plan_aprobado_en, data-model.md Trabajo.id)
+- [X] T059 [US1] Implementar el caso de uso `run` en `src/fabrica/aplicacion/casos_uso.py`: carga config y unidad, arma el plan (un bloque, FR-006), lo muestra y pide aprobación (o `--aprobar`), crea o retoma el trabajo, adquiere el lock y delega en el orquestador; registra las etapas de US1 en `src/fabrica/arranque.py` (data-model.md Trabajo.plan_aprobado_en, data-model.md Trabajo.id)
 
 **Checkpoint**: US1 funciona sola con los dobles: PR en borrador con gate verde.
 
