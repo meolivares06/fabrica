@@ -29,6 +29,10 @@ extend-exclude = [".specify", "specs", "docs"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+# un módulo nuevo aún sin crear (commit rojo) sigue siendo de primera parte
+known-first-party = ["fabrica"]
+
 [tool.mypy]
 python_version = "3.12"
 files = ["src"]
