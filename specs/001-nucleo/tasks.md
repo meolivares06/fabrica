@@ -33,12 +33,12 @@ Proyecto único: `src/fabrica/`, `tests/`, `examples/` (ver plan.md, «Project S
 
 **Purpose**: proyecto Python instalable, herramientas del gate y CI.
 
-- [ ] T001 Crear `pyproject.toml` con el paquete `fabrica` (Python 3.12, `src/` layout, sin dependencias de ejecución), script `fabrica = "fabrica.cli:main"` y grupo `dev` con pytest, ruff y mypy (research.md R-11)
-- [ ] T002 Crear el esqueleto de paquetes vacíos según plan.md: `src/fabrica/__init__.py`, `src/fabrica/dominio/__init__.py`, `src/fabrica/aplicacion/__init__.py`, `src/fabrica/etapas/__init__.py`, `src/fabrica/adaptadores/__init__.py`, `src/fabrica/infra/__init__.py`, `src/fabrica/tablero/__init__.py`, `tests/unit/`, `tests/contract/`, `tests/integration/`, `tests/fakes/`
-- [ ] T003 [P] Configurar ruff y mypy (modo estricto para `src/`) en `pyproject.toml` y pytest con `testpaths = ["tests"]` y marcador `integration`
-- [ ] T004 [P] Crear `.gitignore` con `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/` y `.fabrica/estado/`
-- [ ] T005 [P] Crear `.github/workflows/ci.yml` que corra `uv sync`, `uv run ruff check`, `uv run mypy src` y `uv run pytest` en Ubuntu y Windows con Python 3.12
-- [ ] T006 Crear `tests/test_humo.py` que importe `fabrica` y comprobar que `uv sync && uv run pytest` pasa
+- [X] T001 Crear `pyproject.toml` con el paquete `fabrica` (Python 3.12, `src/` layout, sin dependencias de ejecución), script `fabrica = "fabrica.cli:main"` y grupo `dev` con pytest, ruff y mypy (research.md R-11)
+- [X] T002 Crear el esqueleto de paquetes vacíos según plan.md: `src/fabrica/__init__.py`, `src/fabrica/dominio/__init__.py`, `src/fabrica/aplicacion/__init__.py`, `src/fabrica/etapas/__init__.py`, `src/fabrica/adaptadores/__init__.py`, `src/fabrica/infra/__init__.py`, `src/fabrica/tablero/__init__.py`, `tests/unit/`, `tests/contract/`, `tests/integration/`, `tests/fakes/`
+- [X] T003 [P] Configurar ruff y mypy (modo estricto para `src/`) en `pyproject.toml` y pytest con `testpaths = ["tests"]` y marcador `integration`
+- [X] T004 [P] Crear `.gitignore` con `.venv/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/` y `.fabrica/estado/`
+- [X] T005 [P] Crear `.github/workflows/ci.yml` que corra `uv sync`, `uv run ruff check`, `uv run mypy src` y `uv run pytest` en Ubuntu y Windows con Python 3.12
+- [X] T006 Crear `tests/test_humo.py` que importe `fabrica` y comprobar que `uv sync && uv run pytest` pasa
 
 **Checkpoint**: `uv run ruff check && uv run mypy src && uv run pytest` en verde; CI en verde.
 
