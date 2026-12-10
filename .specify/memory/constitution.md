@@ -1,50 +1,150 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitución de la Fábrica de PRs
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. El orquestador verifica, no confía
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+El resumen de un agente no es evidencia. El orquestador MUST decidir solo con evidencia
+verificable: `git status`, `git log`, las casillas de `tasks.md`, el resultado del gate y las
+citas comprobadas contra el código. Los controles deterministas (verificación del orquestador,
+anti-debilitamiento de pruebas y validación de citas literales) forman parte del núcleo y MUST
+ejecutarse siempre: una etapa nueva puede sumar controles, nunca saltearlos.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+*Por qué:* un agente puede afirmar que terminó sin haberlo hecho; solo lo verificable cuenta.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Agentes sin efectos externos
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Los agentes MUST NOT hacer push, usar `gh` ni tocar servicios remotos. Push, PRs, comentarios y
+etiquetas los hace únicamente el orquestador, a través del puerto `RepositorioRemoto`.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+*Por qué:* todo efecto visible fuera de la máquina queda en código determinista y auditable.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Revisor independiente sin contexto
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+El revisor MUST correr en una sesión nueva, sin el historial, los informes ni el razonamiento
+del builder. Recibe solo el diff, la spec y los estándares; su rol es de solo lectura y tiene
+prompt propio. Puede usar el mismo modelo que el builder: la independencia viene de no tener
+contexto, no del modelo. Cada hallazgo MUST incluir citas literales verificadas y el contraste
+con la spec fila por fila.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+*Por qué:* un revisor que hereda el contexto del builder hereda también sus errores.
+
+### IV. Sin supuestos: bloquear y preguntar
+
+Si falta una definición, el agente MUST bloquearse con una pregunta concreta en lugar de
+suponer; la persona responde con `rework`. Los reintentos tienen tope (3 por tarea, 2 rondas de
+revisión); al agotarse, el trabajo MUST quedar bloqueado con su motivo.
+
+*Por qué:* un supuesto equivocado cuesta más que una pregunta, y un bucle sin tope quema
+créditos sin avanzar.
+
+### V. Pruebas primero, nunca debilitadas
+
+- Toda corrección MUST llegar en dos commits: uno con la prueba, que falla, y otro con el
+  arreglo, que la hace pasar.
+- La fábrica MUST rechazar pruebas debilitadas: `.skip`, `xit`, `.only`, `@Disabled`,
+  `pytest.mark.skip` o el borrado de pruebas.
+- Cada puerto MUST tener una batería de pruebas de contrato que toda implementación nueva tiene
+  que pasar.
+- El código de la propia fábrica sigue estas mismas reglas.
+
+*Por qué:* una prueba que no falló nunca no demuestra nada, y una prueba apagada oculta el
+problema en lugar de resolverlo.
+
+### VI. Estado en disco, reanudable e idempotente
+
+El estado de cada trabajo MUST persistirse en disco (a través de `AlmacenEstado`) de modo que
+un trabajo interrumpido se retome desde la última etapa completa. Repetir una operación MUST
+NOT producir efectos duplicados (p. ej. comentarios repetidos en el PR).
+
+*Por qué:* los trabajos son largos y se cortan; reanudar no debe costar ni ensuciar.
+
+### VII. Las personas deciden
+
+Las personas intervienen en tres momentos: aprobar la spec/tasks, aprobar el plan de bloques y
+aprobar y hacer merge de cada PR. La fábrica MUST NOT aprobar ni hacer merge. Los PRs se abren
+en borrador y MUST NOT apilarse: el bloque siguiente arranca desde la rama base después del
+merge del anterior. Cualquier aprendizaje automático de reglas requiere aprobación humana.
+
+*Por qué:* la responsabilidad sobre lo que entra al código es de las personas.
+
+### VIII. Motor separado de la configuración
+
+El repo `factory` contiene solo el motor genérico. Todo lo propio de un proyecto objetivo
+(comandos del gate, áreas y rutas, rama base, prompts y estándares de agentes, checklists,
+dependencias, modelos) MUST vivir en la carpeta `.fabrica/` de ese proyecto. El motor MUST NOT
+contener referencias a un stack concreto (Angular, Maven, etc.). El gate MUST ejecutar los
+comandos declarados en `.fabrica/`, los mismos que usa el CI del proyecto, y no reimplementarlos.
+
+*Por qué:* así el motor sirve para cualquier proyecto y no repite el monolito acoplado de la
+referencia.
+
+### IX. Abierta a extensión, cerrada a modificación
+
+- El núcleo define **contratos** (`Etapa`, `Agente`, `RepositorioRemoto`, `Gate`, `Revisor`,
+  `Checklist`, `AlmacenEstado`) y MUST NOT depender de implementaciones concretas; estas se
+  registran al arrancar.
+- Agregar una etapa, un agente, un host de Git, un revisor, un checklist o una interfaz MUST
+  hacerse agregando código, sin modificar el núcleo.
+- El pipeline es una lista ordenada de etapas **declarada en configuración**, no fija en el
+  código.
+- Toda interfaz (CLI, tablero, futuras) MUST llamar a la capa de aplicación (casos de uso
+  `run`, `status`, `rework`, `merged`…). La CLI no tiene lógica propia.
+- Toda observación del proceso MUST salir de **eventos de dominio** publicados en un bus y
+  guardados en un registro; ningún suscriptor lee el estado interno del orquestador.
+
+*Por qué:* la fábrica va a crecer en etapas, interfaces e integraciones; cada una debe entrar
+sin romper lo que ya funciona.
+
+### X. Simplicidad
+
+Cada contrato arranca con **una** implementación. Los mecanismos de plugins externos (entry
+points), las abstracciones adicionales y las opciones de configuración se agregan cuando aparece
+la segunda necesidad real, no antes. Ningún archivo del motor debe concentrar responsabilidades
+de varias capas. Toda complejidad extra MUST justificarse en el plan.
+
+*Por qué:* el principio IX define dónde se extiende; este evita construir extensiones que nadie
+pidió.
+
+## Restricciones técnicas y de seguridad
+
+- **Lenguaje y distribución:** Python. La fábrica se instala como herramienta (`uv tool
+  install` o `pipx` desde el repo) y se ejecuta desde el checkout del proyecto objetivo
+  (p. ej. `fabrica run 001 US2`).
+- **Modelos:** solo modelos de Claude. El modelo de cada rol (planificador, builder, revisor)
+  MUST leerse de la configuración; ningún ID de modelo queda fijo en el código. El modelo más
+  capaz va donde una decisión condiciona todo lo demás (planificador y revisor).
+- **Consumo:** la fábrica MUST registrar tokens y costo por rol y por bloque.
+- **Tablero:** escucha solo en `127.0.0.1`, es de solo lectura (no aprueba, no hace rework ni
+  merge) y MUST NOT mostrar prompts ni variables de entorno.
+- **Credenciales:** la restricción de herramientas de una CLI de agentes no aísla credenciales.
+  El proceso de cada agente MUST correr sin las credenciales del host de código ni
+  herramientas de publicación, y el token de GitHub tiene permisos mínimos. Ejecutar los agentes
+  en un contenedor es opcional y puede agregarse sin modificar el núcleo. Ningún secreto se
+  escribe en el estado, los eventos ni los logs de la fábrica.
+
+## Flujo de desarrollo
+
+- Cada cambio de la fábrica parte de una spec de Spec Kit (spec → plan → tasks) aprobada por una
+  persona.
+- La primera versión (`001-nucleo`) se implementa a mano con un agente. Cuando el núcleo
+  funcione, la fábrica implementa sus propias specs siguientes con su propio `.fabrica/` y gate
+  de Python.
+- Todo PR MUST pasar el gate (lint, tipos y pruebas declarados en `.fabrica/`) y el CI, que
+  ejecuta los mismos comandos.
+- Los PRs son pequeños y revisables (orientativo: 300–500 líneas de cambio).
+- Lo propio de la referencia ProRoute (Maven, Helm, Azure DevOps, Jira, sus checklists) MUST NOT
+  entrar al motor.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constitución prevalece sobre cualquier otra práctica de la fábrica. Cada plan MUST incluir
+una verificación de cumplimiento (Constitution Check) y cada revisión de PR MUST comprobar que el
+cambio respeta los principios; una desviación solo se acepta justificada por escrito en el plan.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Las enmiendas se proponen con `speckit-constitution`, quedan registradas en Git y requieren
+aprobación humana. El versionado sigue SemVer: MAJOR al quitar o redefinir un principio, MINOR
+al agregar un principio o sección o ampliar una guía de forma material, PATCH para aclaraciones y
+redacción. `docs/contexto.md` guarda el contexto y las decisiones que originan estos principios.
+
+**Version**: 1.0.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

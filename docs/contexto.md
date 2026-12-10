@@ -1,7 +1,7 @@
 # Contexto y decisiones — Fábrica de PRs
 
 > Documento de traspaso entre sesiones. Resume lo decidido hasta ahora y dónde retomar.
-> Última actualización: 2026-12-10.
+> Última actualización: 2026-12-10 (D-13: sin contenedores por ahora).
 
 ## Objetivo
 
@@ -20,12 +20,19 @@ La fuente de inspiración es `../fabrica-de-prs-referencia.md`: la transcripció
 | D-4 | Dos procesos Spec Kit independientes, cada uno con **su propia constitución**: uno para la fábrica y otro para el proyecto Angular | Son productos distintos, con stacks y reglas distintos |
 | D-5 | La primera versión de la fábrica se implementa **a mano** (agente + `speckit-implement`). Cuando el núcleo funcione, la fábrica implementa sus propias specs siguientes (dogfooding, con `.fabrica/` propio y gate de Python) | Resuelve el huevo y la gallina |
 | D-6 | El MVP se parece al **modo simple** de la referencia: un builder por bloque y un único revisor | Es el esqueleto más compacto con los mismos controles |
+| D-7 | **Solo modelos de Claude** en todos los roles | Decisión del usuario (2026-12-10) |
+| D-8 | **El modelo más capaz va donde una decisión condiciona todo lo demás:** el planificador y el revisor. El builder usa un modelo más económico. Cada rol tiene su modelo configurable | Un mal plan o un error que el revisor deja pasar cuesta más que muchas tareas del builder. El planificador corre pocas veces, así que su costo total es bajo. La referencia usaba el modelo más barato para planificar y necesitaba validación fuerte y 3 reintentos |
+| D-9 | **Fable no se usa por ahora.** Modelos: Opus 5.5 y Sonnet 5.5 | Decisión del usuario (2026-12-10). Fable cuesta 2× Opus por token |
+| D-10 | **La independencia del revisor viene de no tener contexto, no del modelo.** Sesión nueva, sin nada del builder; puede ser el mismo modelo | Decisión del usuario (2026-12-10). Reemplaza la regla de que revisor y builder usen modelos distintos |
+| D-11 | **Abierta a extensión, cerrada a modificación (OCP).** Agregar una etapa al proceso, una interfaz visual, otro agente, otro host de Git o un checklist se hace **agregando** código, sin tocar el núcleo. Ver «Arquitectura» | Decisión del usuario (2026-12-10). Escalabilidad. Evita el monolito de la referencia (`fabrica.py` de 273 KB) |
+| D-12 | **Tablero HTML** de solo lectura (`fabrica board`) que muestra planes, bloques con sus etapas y el log en vivo del trabajo en ejecución. Una versión mínima entra en `001-nucleo` | Decisión del usuario (2026-12-10). Hace falta para seguir el piloto sin abrir carpetas |
+| D-13 | **Sin contenedores por ahora.** Los agentes corren sin credenciales del host ni herramientas de publicación; el contenedor es opcional a futuro (constitución v1.0.1) | Decisión del usuario (2026-12-10). Piloto local más rápido; el orquestador ya impide que los agentes publiquen |
 
 ## Principios a conservar de la referencia
 
 - **El orquestador verifica, no confía.** El resumen de un agente no es evidencia. Lo son `git status`, `git log`, las casillas de `tasks.md` y el gate.
 - **Agentes sin efectos externos.** Sin push ni `gh`. Push, PR, comentarios y etiquetas los hace el orquestador.
-- **Revisor independiente:** sesión nueva, otro modelo (idealmente otro proveedor), solo lectura.
+- **Revisor independiente = agente sin contexto** (D-10): sesión nueva, sin el historial, los informes ni el razonamiento del builder; solo recibe el diff, la spec y los estándares. Prompt y rol propios, solo lectura. Puede usar el mismo modelo que el builder. La independencia se refuerza con la verificación determinista: citas literales, contraste con la spec fila por fila y pruebas que fallan antes del arreglo.
 - **Contra pruebas debilitadas:** rechazar `.skip`, `xit`, `.only`, `@Disabled` o el borrado de pruebas.
 - **Citas literales verificadas** en hallazgos y pares prueba↔implementación.
 - **Sin supuestos:** si falta una definición, el agente se bloquea con una pregunta concreta y la persona responde con `rework`.
@@ -41,11 +48,78 @@ La fuente de inspiración es `../fabrica-de-prs-referencia.md`: la transcripció
 - Dos recorridos conviviendo (clásico y simple): elegir uno.
 - El gate que duplica el CI a mano: mejor que el gate **ejecute los comandos declarados** en `.fabrica/` y que el CI use los mismos (p. ej. `npm run verify`).
 - El aprendizaje continuo que aprueba reglas sin revisión humana. Si se hace, que sea al final y con aprobación humana.
-- El planificador con el modelo más barato: decidir el modelo con datos del piloto.
+- El planificador con el modelo más barato: acá usa el más capaz (D-8).
+
+## Arquitectura (D-11: abierta a extensión)
+
+Va a la constitución como principio. El núcleo define **contratos**; lo variable entra por **puntos de extensión**.
+
+| Punto de extensión | Contrato (puerto) | Implementaciones iniciales | Ejemplos futuros |
+|---|---|---|---|
+| Etapas del proceso | `Etapa`: recibe el contexto del trabajo y devuelve un resultado (`ok`, `reintentar`, `bloquear` con motivo) | planificar, construir, verificar, gate, publicar PR, revisar, corregir | revisión de seguridad, capturas de pantalla, revisión de accesibilidad, revisión humana intermedia |
+| Pipeline | Lista ordenada de etapas **declarada en configuración** (`.fabrica/`), no fija en el código | el recorrido del MVP | recorridos distintos por proyecto o por tipo de historia |
+| Agentes | `Agente.ejecutar(rol, prompt, cwd, herramientas) -> resultado` | Claude Code | otra CLI o la API directa |
+| Host de código | `RepositorioRemoto`: push, PR, comentarios, etiquetas | GitHub (`gh`) | GitLab, Azure DevOps |
+| Gate | `Gate`: comandos declarados en `.fabrica/` | comandos de shell | gates por área o por cambios |
+| Revisores y checklists | `Revisor` y `Checklist` registrables | revisor general | configuración, seguridad, pantallas compartidas |
+| Estado | `AlmacenEstado` | archivos JSON | SQLite u otro |
+| Interfaces | Todas usan una **capa de aplicación** (casos de uso: `run`, `status`, `rework`, `merged`…) | CLI | tablero web, API HTTP, bot de chat |
+| Notificaciones | **Eventos de dominio** (`trabajo_creado`, `etapa_iniciada`, `etapa_terminada`, `pr_abierto`, `hallazgo_registrado`, `bloqueado`…) publicados en un bus y guardados en un registro | log en consola y archivo | tablero en vivo, Jira, Slack, métricas de consumo |
+
+Reglas:
+
+- **El núcleo no conoce implementaciones concretas.** Depende de los contratos; las implementaciones se registran al arrancar (inyección de dependencias o *entry points* de Python para plugins externos).
+- **La CLI no tiene lógica.** Traduce argumentos a casos de uso. Una interfaz visual futura llama a los mismos casos de uso y lee los mismos eventos.
+- **Toda observación del proceso sale de eventos**, no de leer archivos internos. Así el tablero, Jira o el consumo se agregan como suscriptores sin tocar el orquestador.
+- **Los controles deterministas no son opcionales.** Verificación del orquestador, anti-debilitamiento de pruebas y validación de citas forman parte del núcleo: una etapa nueva puede sumar controles, nunca saltear estos.
+- **Sin sobreingeniería en el MVP.** `001-nucleo` define los contratos y el bus de eventos, con **una** implementación de cada uno. El sistema de plugins externos (entry points) se agrega cuando haga falta la segunda implementación.
+- Pruebas de contrato por puerto: cualquier implementación nueva tiene que pasar la misma batería.
+
+## Tablero (D-12)
+
+`fabrica board` abre una página HTML local, de solo lectura, que se actualiza sola.
+
+**Qué muestra**
+
+- **Planes e historias:** cada historia con sus bloques y el estado de cada bloque (pendiente, esperando dependencia o aprobación, en curso, listo, mergeado, bloqueado).
+- **Etapas de cada bloque:** la secuencia del pipeline (planificar → construir → verificar → gate → PR → revisar → corregir → listo) con la etapa actual resaltada, el intento o la ronda, la duración y el resultado de cada una.
+- **Trabajo en ejecución:** el agente que está corriendo (rol y modelo), la tarea actual, el **log en vivo** y, si está bloqueado, el motivo o la pregunta pendiente.
+- **Detalle al elegir un trabajo:** historial de eventos, informes, hallazgos con su estado, logs del gate y enlace al PR.
+
+**Cómo encaja en la arquitectura (D-11)**
+
+- Es **un suscriptor más** de los eventos de dominio y lee los logs; no consulta el estado interno del orquestador ni tiene lógica propia. Llama a los mismos casos de uso de consulta que `fabrica status`.
+- Es **otro adaptador de interfaz**: cambiarlo por una SPA u otra herramienta no toca el núcleo.
+- Actualización en vivo con Server-Sent Events (el log se transmite a medida que se escribe); si no, polling cada pocos segundos.
+- Servidor de la biblioteca estándar de Python o uno liviano; HTML sin build (una página con JS simple).
+
+**Seguridad**
+
+- Escucha solo en `127.0.0.1`; puerto configurable (`FABRICA_BOARD_PORT`, por defecto `8765`).
+- **Solo lectura:** no aprueba planes, no hace rework ni merge. Las acciones quedan para la CLI (o para una interfaz futura, explícitamente diseñada para eso).
+- No muestra prompts ni variables de entorno. Los logs pueden contener datos sensibles: el tablero los muestra tal cual, sin compartirlos fuera de la máquina.
+
+**Alcance**
+
+- `001-nucleo`: versión mínima — lista de trabajos y bloques, etapas con su estado, log en vivo del trabajo en curso y motivo de bloqueo.
+- `004-observabilidad`: historial completo, hallazgos y rondas, consumo y tiempos por rol, filtros y vista de planes con dependencias.
+
+## Modelos por rol
+
+| Rol | Modelo inicial | Variable | Por qué |
+|---|---|---|---|
+| Planificador | `claude-opus-5-5` | `FABRICA_PLANNER_MODEL` | El plan de bloques condiciona toda la historia; corre pocas veces |
+| Builder | `claude-sonnet-5-5` | `FABRICA_BUILDER_MODEL` | Muchas llamadas; el orquestador y el gate verifican su trabajo |
+| Revisor | `claude-opus-5-5` | `FABRICA_REVIEWER_MODEL` | Es la última red antes de la persona; tiene que ser distinto del builder |
+
+- **Regla:** lo que importa es que el revisor sea un agente sin contexto (D-10), no que use otro modelo. El builder puede subir a Opus en un bloque difícil, aunque el revisor también sea Opus.
+- **Fable no se usa por ahora** (D-9). Cuesta el doble que Opus por token y Opus alcanza para el planificador y el revisor.
+- **Consumo por rol desde el MVP:** la fábrica registra tokens y costo por rol y por bloque, para decidir cambios de modelo con datos.
+- Los IDs de modelo se leen de la configuración, nunca quedan fijos en el código.
 
 ## Riesgos a tener presentes
 
-- La restricción de herramientas de una CLI de agentes no aísla credenciales: usar un contenedor y un token de GitHub con permisos mínimos.
+- La restricción de herramientas de una CLI de agentes no aísla credenciales: el proceso del agente corre sin credenciales del host y el token de GitHub tiene permisos mínimos (contenedor opcional, D-13).
 - No hay coordinación entre máquinas: los planes y el estado son locales.
 - Pensar en Angular desde la primera spec: gate configurable por comandos, áreas por rutas, preparación de `node_modules` y Chromium/Playwright antes del builder.
 
@@ -73,15 +147,17 @@ La fuente de inspiración es `../fabrica-de-prs-referencia.md`: la transcripció
   - corrección con prueba
   - estado reanudable (`job.json`)
   - comandos `run`, `status`, `rework`, `merged`
+  - contratos de los puntos de extensión, pipeline declarado en configuración y bus de eventos (D-11)
+  - tablero HTML mínimo con etapas por bloque y log en vivo (D-12)
 - `002-plan-de-bloques`: planificador, validación de la propuesta, aprobación humana y cortes por tamaño (300–500 líneas).
 - `003-dependencias-y-areas`: dependencias entre tareas/historias, `--area`, bloques que esperan aprobación.
-- `004-observabilidad`: tablero, `--verbose`, consumo de créditos y tiempo.
+- `004-observabilidad`: tablero completo (historial, hallazgos, consumo, dependencias), `--verbose`, consumo de créditos y tiempo.
 - `005-aprendizaje` (opcional, al final).
 
 ## Decisiones abiertas
 
-- [ ] CLI de agentes: Claude Code, Copilot CLI u otra.
-- [ ] Modelos: builder, revisor (otro proveedor) y planificador.
+- [ ] CLI de agentes. Recomendado: Claude Code, por D-7.
+- [x] Modelos: solo Claude, el más capaz en planificador y revisor (D-7, D-8; ver «Modelos por rol»).
 - [ ] Nombre y visibilidad del repo de GitHub (público o privado).
 - [ ] Rama base de los PR del proyecto Angular (`main` o `develop`).
 - [ ] Dónde vive el repo del proyecto Angular (repo propio, recomendado).
