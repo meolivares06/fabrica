@@ -38,18 +38,24 @@ revisión); al agotarse, el trabajo MUST quedar bloqueado con su motivo.
 *Por qué:* un supuesto equivocado cuesta más que una pregunta, y un bucle sin tope quema
 créditos sin avanzar.
 
-### V. Pruebas primero, nunca debilitadas
+### V. TDD estricto, pruebas nunca debilitadas
 
-- Toda corrección MUST llegar en dos commits: uno con la prueba, que falla, y otro con el
-  arreglo, que la hace pasar.
+- Todo cambio de comportamiento MUST seguir el ciclo rojo → verde → refactor, en commits
+  separados: un commit **rojo** con pruebas nuevas o cambiadas que fallan; un commit **verde** con
+  el código mínimo que las hace pasar; y, si hace falta, un commit **refactor** que no toca las
+  pruebas y las mantiene en verde. Las correcciones de defectos siguen el mismo ciclo, con una
+  prueba que reproduce el defecto.
+- Un commit que cambia código de producción MUST ir precedido por su commit rojo. Solo quedan
+  exentas las rutas declaradas como tales (configuración, estilos, documentación).
 - La fábrica MUST rechazar pruebas debilitadas: `.skip`, `xit`, `.only`, `@Disabled`,
   `pytest.mark.skip` o el borrado de pruebas.
 - Cada puerto MUST tener una batería de pruebas de contrato que toda implementación nueva tiene
   que pasar.
-- El código de la propia fábrica sigue estas mismas reglas.
+- El código de la propia fábrica sigue estas mismas reglas, también cuando se implementa a mano
+  o con `speckit-implement`: los commits de la historia de Git muestran el ciclo.
 
-*Por qué:* una prueba que no falló nunca no demuestra nada, y una prueba apagada oculta el
-problema en lugar de resolverlo.
+*Por qué:* una prueba que no falló nunca no demuestra nada, una prueba apagada oculta el problema
+en lugar de resolverlo, y el ciclo en commits separados lo hace verificable por el orquestador.
 
 ### VI. Estado en disco, reanudable e idempotente
 
@@ -147,4 +153,4 @@ aprobación humana. El versionado sigue SemVer: MAJOR al quitar o redefinir un p
 al agregar un principio o sección o ampliar una guía de forma material, PATCH para aclaraciones y
 redacción. `docs/contexto.md` guarda el contexto y las decisiones que originan estos principios.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

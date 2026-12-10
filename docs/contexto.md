@@ -1,7 +1,7 @@
 # Contexto y decisiones — Fábrica de PRs
 
 > Documento de traspaso entre sesiones. Resume lo decidido hasta ahora y dónde retomar.
-> Última actualización: 2026-12-10 (D-13: sin contenedores por ahora).
+> Última actualización: 2026-12-10 (D-14: TDD estricto).
 
 ## Objetivo
 
@@ -27,6 +27,7 @@ La fuente de inspiración es `../fabrica-de-prs-referencia.md`: la transcripció
 | D-11 | **Abierta a extensión, cerrada a modificación (OCP).** Agregar una etapa al proceso, una interfaz visual, otro agente, otro host de Git o un checklist se hace **agregando** código, sin tocar el núcleo. Ver «Arquitectura» | Decisión del usuario (2026-12-10). Escalabilidad. Evita el monolito de la referencia (`fabrica.py` de 273 KB) |
 | D-12 | **Tablero HTML** de solo lectura (`fabrica board`) que muestra planes, bloques con sus etapas y el log en vivo del trabajo en ejecución. Una versión mínima entra en `001-nucleo` | Decisión del usuario (2026-12-10). Hace falta para seguir el piloto sin abrir carpetas |
 | D-13 | **Sin contenedores por ahora.** Los agentes corren sin credenciales del host ni herramientas de publicación; el contenedor es opcional a futuro (constitución v1.0.1) | Decisión del usuario (2026-12-10). Piloto local más rápido; el orquestador ya impide que los agentes publiquen |
+| D-14 | **TDD estricto** rojo → verde → refactor, en commits separados, para todo cambio de comportamiento: lo que hace el builder y la implementación de la propia fábrica. El orquestador lo verifica commit por commit (constitución v1.1.0) | Decisión del usuario (2026-12-10). Una prueba que nunca falló no demuestra nada; el ciclo en commits lo hace verificable |
 
 ## Principios a conservar de la referencia
 
@@ -37,7 +38,7 @@ La fuente de inspiración es `../fabrica-de-prs-referencia.md`: la transcripció
 - **Citas literales verificadas** en hallazgos y pares prueba↔implementación.
 - **Sin supuestos:** si falta una definición, el agente se bloquea con una pregunta concreta y la persona responde con `rework`.
 - **Reintentos con tope** (3 por tarea, 2 vueltas de revisión) y después se bloquea.
-- **Corrección con prueba:** un commit con la prueba, que falla, y otro con el arreglo, que pasa.
+- **TDD estricto (D-14):** commit rojo con la prueba que falla, commit verde con el código que la hace pasar y refactor opcional; también para las correcciones.
 - **Estado en disco, reanudable e idempotente** (sin comentarios duplicados en el PR).
 - **PRs sin apilar:** el bloque siguiente arranca desde la rama base después del merge del anterior.
 - **Personas en tres momentos:** aprobar la spec/tasks, aprobar el plan de bloques y aprobar y hacer merge de cada PR. La fábrica nunca aprueba ni hace merge.
@@ -162,6 +163,7 @@ Reglas:
 - [ ] Rama base de los PR del proyecto Angular (`main` o `develop`).
 - [ ] Dónde vive el repo del proyecto Angular (repo propio, recomendado).
 - [ ] Formato de `.fabrica/` (YAML o TOML) y su esquema mínimo.
+- [ ] PRs apilados (stacked): analizar a futuro. Hoy no se apilan; apilar exige propagar correcciones por la cadena y reapuntar PRs tras cada merge.
 
 ## Próximo paso
 
