@@ -5,9 +5,10 @@ opcionales):
 
     {"archivos": {"ruta": "contenido"},                       # se escriben sin commit
      "commits": [{"mensaje": "...", "archivos": {...}}],      # un commit por elemento
-     "comandos": [["git", "push"]],                           # su código de salida va al registro
+     "comandos": [["git", "push"]],                           # código y salida van al registro
+     "esperar": "ruta",              # tras el evento init, espera (hasta 5 s) a que exista
      "informe": {"ruta": "informe.json", "contenido": {...}},
-     "registro": "ruta.json",                                 # argv, entorno y códigos
+     "registro": "ruta.json",                       # argv, stdin, entorno y comandos
      "consumo": {"tokens_entrada": 0, "tokens_salida": 0, "tokens_cache": 0, "costo_usd": 0.0},
      "sesion": "sesion-falsa", "texto_final": "listo", "error": "mensaje o null"}
 
@@ -18,6 +19,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 
@@ -34,30 +36,39 @@ def _emitir(evento: dict[str, object]) -> None:
 def main() -> int:
     # como el comando real, siempre UTF-8 (en Windows un pipe usaría cp1252)
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    entrada = sys.stdin.read() if not sys.stdin.isatty() else ""
     guion = json.loads(Path(os.environ["FABRICA_GUION_CLAUDE"]).read_text(encoding="utf-8"))
     cwd = Path.cwd()
     sesion = guion.get("sesion", "sesion-falsa")
     texto = guion.get("texto_final", "listo")
     error = guion.get("error")
     _emitir({"type": "system", "subtype": "init", "session_id": sesion, "cwd": str(cwd)})
+    if "esperar" in guion:
+        limite = time.monotonic() + 5
+        while not Path(guion["esperar"]).exists():
+            if time.monotonic() > limite:
+                print("claude_falso: nadie leyó el log en vivo", file=sys.stderr)
+                return 9
+            time.sleep(0.05)
 
     _escribir(cwd, guion.get("archivos", {}))
     for c in guion.get("commits", []):
         _escribir(cwd, c["archivos"])
         subprocess.run(["git", "add", "-A"], cwd=cwd, check=True)
         subprocess.run(["git", "commit", "-q", "-m", c["mensaje"]], cwd=cwd, check=True)
-    codigos = [
-        subprocess.run(c, cwd=cwd, capture_output=True).returncode
-        for c in guion.get("comandos", [])
-    ]
+    comandos = []
+    for c in guion.get("comandos", []):
+        r = subprocess.run(c, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+        comandos.append({"codigo": r.returncode, "salida": r.stdout + r.stderr})
     if "registro" in guion:
         secreto = ("TOKEN", "SECRET", "KEY")
         registro = {
             "argv": sys.argv[1:],
+            "stdin": entrada,
             "variables": sorted(os.environ),
             # los valores que podrían ser secretos no se escriben a disco
             "entorno": {k: v for k, v in os.environ.items() if not any(s in k for s in secreto)},
-            "comandos": codigos,
+            "comandos": comandos,
         }
         Path(guion["registro"]).write_text(json.dumps(registro), encoding="utf-8")
     if "informe" in guion:
