@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+
 from fabrica.dominio.tasks_md import SpecInvalida, TasksMdInvalido, leer, resolver_spec, unidad
 
 EJEMPLO = Path(__file__).parent.parent / "fakes" / "tasks_ejemplo.md"
@@ -109,3 +110,15 @@ def test_resolver_spec_ambigua(tmp_path: Path) -> None:
     (tmp_path / "specs" / "001-otra").mkdir()
     with pytest.raises(SpecInvalida, match="varias"):
         resolver_spec(tmp_path, "001")
+
+
+def test_ignora_las_notas_con_marca_entre_corchetes(tmp_path: Path) -> None:
+    # La plantilla de Spec Kit trae «- [P] tasks = different files» en sus notas.
+    texto = EJEMPLO.read_text(encoding="utf-8") + "\n## Notes\n\n- [P] tasks = different files\n"
+    assert [u.id for u in leer(_copiar_a_spec(tmp_path, texto))][-1] == "polish"
+
+
+def test_lee_el_tasks_md_real_de_001_nucleo() -> None:
+    real = Path(__file__).parents[2] / "specs" / "001-nucleo" / "tasks.md"
+    ids = [u.id for u in leer(real)]
+    assert ids[:3] == ["setup", "foundational", "US1"] and ids[-1] == "polish"
