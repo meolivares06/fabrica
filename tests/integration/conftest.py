@@ -77,6 +77,9 @@ def _comandos(comandos: list[tuple[str, str]], timeout_s: int = 60) -> str:
     return "[" + ", ".join(filas) + "]"
 
 
+CMD_PRUEBAS = json.dumps(f'"{sys.executable}" -m pytest -p no:cacheprovider {{archivos}}')
+
+
 def toml(
     gate: list[tuple[str, str]], preparacion: list[tuple[str, str]], pipeline: list[str]
 ) -> str:
@@ -93,7 +96,7 @@ comandos = {_comandos(gate)}
 [pruebas]
 globs = ["tests/**/*.py"]
 marcadores_debilitamiento = ['pytest\\.mark\\.skip']
-puntuales = [{{ glob = "tests/**/*.py", cmd = "python -m pytest {{archivos}}", timeout_s = 60 }}]
+puntuales = [{{ glob = "tests/**/*.py", cmd = {CMD_PRUEBAS}, timeout_s = 60 }}]
 
 [modelos]
 builder = "modelo-builder"
@@ -125,7 +128,7 @@ def crear_proyecto(
     commit(
         repos.local,
         {
-            ".gitignore": ".fabrica/estado/\n",
+            ".gitignore": ".fabrica/estado/\n__pycache__/\n",
             ".fabrica/fabrica.toml": toml(
                 gate if gate is not None else [("lint", "print('lint ok')")],
                 preparacion or [],
