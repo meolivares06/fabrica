@@ -72,8 +72,8 @@ las historias.
 
 - [X] T018 [P] Escribir pruebas del parser en `tests/unit/test_tasks_md.py` con un `tasks.md` de ejemplo en `tests/fakes/tasks_ejemplo.md`: fases con historia → unidad `USn`, fases sin historia → `setup`/`foundational`/`polish`; tareas con `[ ]`/`[x]`/`[X]`, `[P]` y `[USn]`; error con número de línea ante una tarea mal formada o un ID repetido; `resolver_spec(raiz, "001")` encuentra `specs/001-*` y falla con mensaje claro si hay cero o varias carpetas (data-model.md Tarea.id, data-model.md Tarea.hecha, data-model.md Unidad.id, data-model.md Unidad.spec)
 - [X] T019 Implementar `src/fabrica/dominio/tasks_md.py` con las expresiones de research.md R-12: `leer(path) -> list[Unidad]` y `unidad(path, id)`, sin distinguir mayúsculas en el id (FR-005); incluye `resolver_spec` (data-model.md Unidad.spec, data-model.md Unidad.id, data-model.md Tarea.id, data-model.md Tarea.hecha)
-- [ ] T020 [P] Escribir pruebas en `tests/unit/test_requisitos.py`: extrae los `FR-\d{3}[a-z]?` y `SC-\d{3}` citados en la sección de una historia de `spec.md` y en las tareas de la unidad, sin duplicados y en orden (data-model.md Unidad.requisitos)
-- [ ] T021 Implementar `requisitos(spec_md, unidad)` en `src/fabrica/dominio/tasks_md.py` (data-model.md Unidad.requisitos)
+- [X] T020 [P] Escribir pruebas en `tests/unit/test_requisitos.py`: extrae los `FR-\d{3}[a-z]?` y `SC-\d{3}` citados en la sección de una historia de `spec.md` y en las tareas de la unidad, sin duplicados y en orden (data-model.md Unidad.requisitos)
+- [X] T021 Implementar `requisitos(spec_md, unidad)` en `src/fabrica/dominio/tasks_md.py` (data-model.md Unidad.requisitos)
 
 ### Estado, eventos y consumo
 
