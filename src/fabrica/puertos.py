@@ -28,6 +28,7 @@ class PedidoAgente:
     herramientas_permitidas: tuple[str, ...] = ()
     herramientas_denegadas: tuple[str, ...] = ()
     sesion_a_retomar: str | None = None
+    prompt_sistema: Path | None = None  # reglas del rol (--append-system-prompt-file)
 
 
 @dataclass(frozen=True)
