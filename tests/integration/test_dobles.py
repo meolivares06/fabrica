@@ -48,3 +48,31 @@ def test_claude_falso_con_error(dobles: Dobles, tmp_path: Path) -> None:
     r = _correr("claude", "-p", cwd=tmp_path)
     assert r.returncode == 1
     assert json.loads(r.stdout.splitlines()[-1])["is_error"] is True
+
+
+def test_gh_falso_simula_prs_y_comentarios(dobles: Dobles, tmp_path: Path) -> None:
+    def gh(*args: str) -> str:
+        r = _correr("gh", *args, cwd=tmp_path)
+        assert r.returncode == 0, r.stderr
+        return r.stdout.strip()
+
+    assert json.loads(gh("pr", "list", "--head", "f/b1", "--json", "number,url")) == []
+    url = gh(
+        "pr", "create", "--draft", "--base", "main", "--head", "f/b1", "--title", "T", "--body", "B"
+    )
+    assert json.loads(gh("pr", "list", "--head", "f/b1", "--json", "number,url")) == [
+        {"number": 1, "url": url}
+    ]
+    assert (
+        _correr("gh", "pr", "create", "--head", "f/b1", "--base", "main", cwd=tmp_path).returncode
+        != 0
+    )
+    gh("pr", "comment", "1", "--body", "<!-- fabrica:trabajo=x ronda=0 --> hola")
+    comentarios = json.loads(gh("api", "repos/dueno/proyecto/issues/1/comments", "--paginate"))
+    assert [c["body"] for c in comentarios] == ["<!-- fabrica:trabajo=x ronda=0 --> hola"]
+    assert json.loads(gh("pr", "view", "1", "--json", "isDraft,state")) == {
+        "isDraft": True,
+        "state": "OPEN",
+    }
+    gh("pr", "ready", "1")
+    assert json.loads(gh("pr", "view", "1", "--json", "isDraft"))["isDraft"] is False

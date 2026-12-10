@@ -102,7 +102,7 @@ las historias.
 ### Dobles de herramientas externas
 
 - [X] T037 [P] Crear `tests/fakes/claude_falso.py` y su lanzador en el `PATH` de las pruebas: lee un guion JSON (commits a crear, archivos a escribir, informe a dejar, consumo a reportar) y emite stream-json con un evento `result`
-- [ ] T038 [P] Crear `tests/fakes/gh_falso.py` y su lanzador: simula `pr list/create/comment/ready/view` y `api` de comentarios guardando el estado en un JSON temporal
+- [X] T038 [P] Crear `tests/fakes/gh_falso.py` y su lanzador: simula `pr list/create/comment/ready/view` y `api` de comentarios guardando el estado en un JSON temporal
 
 **Checkpoint**: dominio, configuración, estado, git y orquestador probados; las historias pueden
 empezar.
