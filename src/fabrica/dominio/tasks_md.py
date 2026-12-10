@@ -82,3 +82,20 @@ def unidad(archivo: Path, id: str) -> Unidad:
         if u.id.lower() == id.lower():
             return u
     raise LookupError(f"{archivo}: no hay una unidad {id!r}")
+
+
+REQUISITO = re.compile(r"\b(FR-\d{3}[a-z]?|SC-\d{3})\b")
+
+
+def requisitos(spec_md: Path, unidad: Unidad) -> tuple[str, ...]:
+    """`FR-`/`SC-` de la sección de la historia en spec.md y de sus tareas (Unidad.requisitos)."""
+    texto = ""
+    if m := re.fullmatch(r"US(\d+)", unidad.id):
+        dentro = False
+        for linea in spec_md.read_text(encoding="utf-8").splitlines():
+            if linea.startswith(("## ", "### ")):
+                dentro = re.match(rf"### User Story {m.group(1)}\b", linea) is not None
+            elif dentro:
+                texto += linea + "\n"
+    texto += "\n".join(t.descripcion for t in unidad.tareas)
+    return tuple(dict.fromkeys(REQUISITO.findall(texto)))
