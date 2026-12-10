@@ -1,7 +1,7 @@
 # Contexto y decisiones — Fábrica de PRs
 
 > Documento de traspaso entre sesiones. Resume lo decidido hasta ahora y dónde retomar.
-> Última actualización: 2026-12-10 (D-14: TDD estricto).
+> Última actualización: 2026-12-10 (estado de 001-nucleo: fase 2a mergeada).
 
 ## Objetivo
 
@@ -165,6 +165,23 @@ Reglas:
 - [x] Formato de `.fabrica/`: TOML (`.fabrica/fabrica.toml`, leído con `tomllib`); esquema en `specs/001-nucleo/contracts/fabrica-toml.md`.
 - [ ] PRs apilados (stacked): analizar a futuro. Hoy no se apilan; apilar exige propagar correcciones por la cadena y reapuntar PRs tras cada merge.
 
-## Próximo paso
+## Estado y próximo paso
 
-Redactar juntos la descripción para `speckit-specify` de **`001-nucleo`**, a partir de este documento y de la referencia. Antes de eso hay que correr `speckit-constitution` en `factory/`.
+**Fase 1 del plan de trabajo, en curso.** `001-nucleo` tiene constitución (v1.1.0), spec aclarada,
+plan, `tasks.md` aprobado (101 tareas) y estas fases implementadas y mergeadas en `main`:
+
+| Fase de `tasks.md` | Tareas | Estado |
+|---|---|---|
+| 1. Setup | T001–T006 | ✅ |
+| 2a. Foundational: modelos, eventos, puertos, config, parser de `tasks.md` | T007–T021 | ✅ |
+| 2b. Foundational: almacén JSON, bus, lock, git, orquestador, arranque, CLI, dobles de `claude` y `gh` | T022–T038 | ⏭️ siguiente |
+| 3–8. US1 a US6 | T039–T095 | ⏳ |
+| 9. Pulido | T096–T101 | ⏳ |
+
+**Cómo se trabaja cada fase** (guía, Parte C): `/speckit-implement` de una fase en una rama nueva
+desde `main`; TDD estricto con un commit `TDD: rojo` (la prueba falla) y otro `TDD: verde` por
+tarea; `uv run ruff check`, `uv run mypy src` y `uv run pytest` en verde antes de cada commit; la
+persona hace push, abre el PR y hace merge.
+
+**Al terminar `001-nucleo`:** instalar con `uv tool install git+https://github.com/<usuario>/fabrica`
+y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de trabajo).
