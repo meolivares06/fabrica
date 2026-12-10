@@ -54,7 +54,7 @@ caso de referencia para comprobar que la configuración alcanza.
 
 ### User Story 1 - Llevar una historia hasta un PR en borrador con gate en verde (Priority: P1)
 
-La persona corre `fabrica run <spec> <historia>` en el checkout del proyecto Angular. La fábrica
+La persona corre `fabrica run <spec> <unidad>` en el checkout del proyecto Angular. La fábrica
 lee y valida `tasks.md` y arma el plan de la historia: un bloque con sus tareas pendientes. Lo
 muestra y espera la aprobación de la persona. Con el plan aprobado, crea un worktree y una rama
 desde la rama base y prepara el entorno con los comandos declarados (instalar dependencias,
@@ -467,7 +467,7 @@ código del núcleo.
 
 ### Measurable Outcomes
 
-- **SC-001**: En el piloto, una historia chica del proyecto Angular llega de `tasks.md` a un PR
+- **SC-001**: En el piloto, una historia chica (≤ 5 tareas y ≤ 300 líneas de cambio) del proyecto Angular llega de `tasks.md` a un PR
   listo para revisión humana con intervención de la persona solo para aprobar el plan, responder
   bloqueos y hacer merge.
 - **SC-002**: El 100 % de los casos de una batería de pruebas debilitadas (desactivadas,
