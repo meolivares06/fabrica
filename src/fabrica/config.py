@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import tomllib
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
@@ -240,6 +241,19 @@ def _pipeline(v: Any, registradas: Collection[str]) -> tuple[str, ...]:
     return p
 
 
+def _exigir_estado_ignorado(raiz: Path) -> None:
+    """El estado de los trabajos no se versiona (FR-004)."""
+    r = subprocess.run(
+        ["git", "check-ignore", "-q", ".fabrica/estado/job.json"],
+        cwd=raiz,
+        capture_output=True,
+    )
+    if r.returncode != 0:
+        raise ConfiguracionInvalida(
+            ".gitignore", "agrega .fabrica/estado/ al .gitignore del proyecto"
+        )
+
+
 def cargar(
     raiz: Path,
     etapas: Collection[str],
@@ -287,6 +301,7 @@ def cargar(
         except ValueError as e:
             raise ConfiguracionInvalida(campo_puerto, "debe ser un entero") from e
 
+    _exigir_estado_ignorado(raiz)
     exentas = _textos(tdd.get("exentas", []), "tdd.exentas")
     return Configuracion(
         raiz=raiz,
