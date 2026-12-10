@@ -12,8 +12,8 @@ from pathlib import Path
 import fabrica
 from fabrica.dominio import tasks_md
 from fabrica.dominio.eventos import Evento, ahora
-from fabrica.dominio.modelos import Bloquear, Consumo, Ok, Reintentar, ResultadoEtapa, Tarea
-from fabrica.etapas._comun import log, worktree
+from fabrica.dominio.modelos import Bloquear, Consumo, Ok, Reintentar, ResultadoEtapa
+from fabrica.etapas._comun import linea_tarea, log, worktree
 from fabrica.puertos import ContextoTrabajo, PedidoAgente
 
 PROMPT_SISTEMA = Path(fabrica.__file__).parent / "prompts" / "builder.md"
@@ -30,11 +30,6 @@ PERMITIDAS = (
     "Bash(git log:*)",
 )
 DENEGADAS = ("Bash(git push:*)", "Bash(gh:*)", "WebFetch", "WebSearch")
-
-
-def linea_tarea(t: Tarea) -> str:
-    marcas = (" [P]" if t.paralela else "") + (f" [{t.historia}]" if t.historia else "")
-    return f"{t.id}{marcas} {t.descripcion}"
 
 
 def _seccion(lineas: list[str], titulo: re.Pattern[str]) -> str:
