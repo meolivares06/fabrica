@@ -168,20 +168,49 @@ Reglas:
 ## Estado y próximo paso
 
 **Fase 1 del plan de trabajo, en curso.** `001-nucleo` tiene constitución (v1.1.0), spec aclarada,
-plan, `tasks.md` aprobado (101 tareas) y estas fases implementadas y mergeadas en `main`:
+plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 
 | Fase de `tasks.md` | Tareas | Estado |
 |---|---|---|
-| 1. Setup | T001–T006 | ✅ |
-| 2a. Foundational: modelos, eventos, puertos, config, parser de `tasks.md` | T007–T021 | ✅ |
-| 2b. Foundational: almacén JSON, bus, lock, git, orquestador, arranque, CLI, dobles de `claude` y `gh` | T022–T038 | ⏭️ siguiente |
-| 3–8. US1 a US6 | T039–T095 | ⏳ |
+| 1. Setup | T001–T006 | ✅ mergeada |
+| 2a. Foundational: modelos, eventos, puertos, config, parser de `tasks.md` | T007–T021 | ✅ mergeada |
+| 2b. Foundational: almacén JSON, bus, lock, git, orquestador, arranque, CLI, dobles de `claude` y `gh` | T022–T038 | ✅ mergeada (PR #7) |
+| 3. US1: `run` hasta un PR en borrador (gate, agente, remoto, etapas preparar → publicar) | T039–T059 | 🔀 rama `001-fase3-us1`, sin push: falta push, PR, CI y merge |
+| 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | ⏭️ siguiente |
+| 5. US3: revisor independiente, citas, corrección | T068–T080 | ⏳ |
+| 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ⏳ |
+| 7. US5: tablero | T089–T092 | ⏳ |
+| 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏳ |
 | 9. Pulido | T096–T101 | ⏳ |
 
 **Cómo se trabaja cada fase** (guía, Parte C): `/speckit-implement` de una fase en una rama nueva
-desde `main`; TDD estricto con un commit `TDD: rojo` (la prueba falla) y otro `TDD: verde` por
-tarea; `uv run ruff check`, `uv run mypy src` y `uv run pytest` en verde antes de cada commit; la
-persona hace push, abre el PR y hace merge.
+desde `main` (nombre `001-faseN-<tema>`); TDD estricto con un commit `TDD: rojo` (la prueba
+falla) y otro `TDD: verde` por tarea, con el trailer en el mismo párrafo que `Co-Authored-By`;
+`uv run ruff check`, `uv run mypy src` y `uv run pytest` en verde antes de cada commit (en el
+rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge.
+
+**Para retomar en una sesión nueva:**
+
+1. Comprobar que el PR de `001-fase3-us1` está mergeado (`gh pr list --state all`) y que el CI
+   pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
+2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 4 (T060–T067) en
+   `001-fase4-us2`.
+
+**Notas de la implementación que conviene recordar:**
+
+- Antes de dar una fase por terminada, correr también `PYTHONUTF8=0 uv run pytest`: imita a
+  Python 3.12 en Windows (el CI). Así aparecieron dos fallas de encoding en los dobles.
+- `Ok(cambios={...})`: una etapa devuelve los campos del trabajo que cambia y el orquestador los
+  guarda; la etapa nunca escribe `job.json`.
+- El pipeline exige `revisar` (FR-015) y esa etapa llega con US3: hasta entonces ningún
+  `fabrica.toml` real carga; las pruebas de `run` registran una `revisar` nula.
+- El worktree de cada trabajo vive en `.fabrica/estado/<id>/worktree`; `run` lee `tasks.md` de
+  `origin/<base>`, no del checkout local.
+- `verificar` acepta una tarea marcada si algún commit la cita (`(T012)`) y cambia algo más que
+  `tasks.md`; el prompt del builder (`src/fabrica/prompts/builder.md`) lo exige.
+- Pendientes de US1 sin tarea propia: repetir la preparación si cambia un archivo de
+  `preparacion.depende_de` a mitad del bloque, y detectar archivos creados fuera del worktree.
+- La suite tarda ~3,5 min en esta máquina (repos git reales por prueba de integración).
 
 **Al terminar `001-nucleo`:** instalar con `uv tool install git+https://github.com/<usuario>/fabrica`
 y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de trabajo).
