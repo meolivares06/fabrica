@@ -87,8 +87,8 @@ las historias.
 ### git
 
 - [X] T028 [P] Crear el helper `tests/fakes/repos.py` que arma un repo git temporal con remoto bare, rama base y commits de ejemplo para pruebas de integración
-- [ ] T029 [P] Escribir pruebas de integración en `tests/integration/test_git.py`: crear worktree y rama desde `origin/<base>`, `estado_limpio`, `commits_desde(sha)` con archivos y trailers, `diff`, `show(sha, archivo)`, `checkout --detach` y vuelta a la rama, `push` al remoto bare, eliminar worktree
-- [ ] T030 Implementar `src/fabrica/infra/git.py` con `subprocess.run` y listas de argumentos (research.md R-4)
+- [X] T029 [P] Escribir pruebas de integración en `tests/integration/test_git.py`: crear worktree y rama desde `origin/<base>`, `estado_limpio`, `commits_desde(sha)` con archivos y trailers, `diff`, `show(sha, archivo)`, `checkout --detach` y vuelta a la rama, `push` al remoto bare, eliminar worktree
+- [X] T030 Implementar `src/fabrica/infra/git.py` con `subprocess.run` y listas de argumentos (research.md R-4)
 
 ### Orquestador y arranque
 
