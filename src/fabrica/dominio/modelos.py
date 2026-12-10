@@ -57,7 +57,9 @@ class Comando:
 
 @dataclass(frozen=True)
 class Ok:
-    pass
+    """`cambios`: campos del trabajo que la etapa actualiza; el orquestador los persiste."""
+
+    cambios: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
