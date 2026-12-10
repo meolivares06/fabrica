@@ -57,7 +57,7 @@ las historias.
 - [X] T008 Implementar los modelos en `src/fabrica/dominio/modelos.py` (Unidad, Tarea, Bloque, Trabajo, EstadoEtapa, ResultadoEtapa, Comando, Consumo) como dataclasses, con `Trabajo.id` = `<spec>-<unidad>-b<n>` (data-model.md Trabajo.id), con `Bloque.rama` y `Bloque.estado` según data-model.md Bloque.rama y data-model.md Bloque.estado
 - [X] T009 [P] Escribir pruebas de eventos en `tests/unit/test_eventos.py`: cada tipo de contracts/eventos.md se serializa a una línea JSON con `tipo`, `trabajo`, `fecha`, `datos`, y un tipo desconocido se lee sin error
 - [X] T010 Implementar los eventos de dominio en `src/fabrica/dominio/eventos.py` según contracts/eventos.md
-- [ ] T011 Definir los puertos `Etapa`, `Agente`, `RepositorioRemoto`, `Gate`, `Revisor`, `Checklist`, `AlmacenEstado`, `BusEventos` y los tipos `ContextoTrabajo`, `PedidoAgente`, `RespuestaAgente`, `PR`, `ResultadoGate` en `src/fabrica/puertos.py` según contracts/puertos.md. Solo define tipos sin comportamiento (exento de commit rojo); lo cubren las baterías de contrato
+- [X] T011 Definir los puertos `Etapa`, `Agente`, `RepositorioRemoto`, `Gate`, `Revisor`, `Checklist`, `AlmacenEstado`, `BusEventos` y los tipos `ContextoTrabajo`, `PedidoAgente`, `RespuestaAgente`, `PR`, `ResultadoGate` en `src/fabrica/puertos.py` según contracts/puertos.md. Solo define tipos sin comportamiento (exento de commit rojo); lo cubren las baterías de contrato
 
 ### Configuración
 
