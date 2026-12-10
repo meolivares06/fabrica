@@ -39,3 +39,6 @@ testpaths = ["tests"]
 markers = [
     "integration: usa git real, procesos externos o dobles en el PATH",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
