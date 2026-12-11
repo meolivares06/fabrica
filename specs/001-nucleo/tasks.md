@@ -283,12 +283,12 @@ cambia el flujo con su resultado y aparece en los eventos, sin cambios en `src/f
 
 **Purpose**: ejemplo de Angular, dogfooding y documentación.
 
-- [ ] T096 [P] Crear `examples/angular/.fabrica/fabrica.toml` con el ejemplo de contracts/fabrica-toml.md, `examples/angular/.fabrica/prompts/` y `examples/angular/.fabrica/estandares/angular.md` (FR-003)
-- [ ] T097 Escribir `tests/unit/test_ejemplos_config.py`: el ejemplo de Angular (`examples/angular/.fabrica/`) y el `.fabrica/` propio de Python cargan y validan con el mismo `src/fabrica/config.py` (SC-009)
-- [ ] T098 [P] Crear `.fabrica/fabrica.toml` propio de la fábrica para el dogfooding (pytest, ruff, mypy) según la sección «Dogfooding» de contracts/fabrica-toml.md
-- [ ] T099 [P] Escribir `tests/integration/test_sin_secretos.py`: después de un recorrido completo con variables `GH_TOKEN` y `ANTHROPIC_API_KEY` de prueba en el entorno, ningún archivo de `.fabrica/estado/` contiene sus valores (FR-042)
-- [ ] T100 [P] Actualizar `README.md` con instalación (`uv tool install git+https://github.com/<usuario>/fabrica`), comandos y enlace a `specs/001-nucleo/quickstart.md`
-- [ ] T101 Ejecutar los pasos 1–3 y 5–6 de `specs/001-nucleo/quickstart.md` y anotar el resultado en el PR de esta fase. SC-001 (piloto Angular de punta a punta, paso 4) se valida en la fase 3 de `docs/contexto.md`, fuera de esta spec
+- [X] T096 [P] Crear `examples/angular/.fabrica/fabrica.toml` con el ejemplo de contracts/fabrica-toml.md, `examples/angular/.fabrica/prompts/` y `examples/angular/.fabrica/estandares/angular.md` (FR-003)
+- [X] T097 Escribir `tests/unit/test_ejemplos_config.py`: el ejemplo de Angular (`examples/angular/.fabrica/`) y el `.fabrica/` propio de Python cargan y validan con el mismo `src/fabrica/config.py` (SC-009)
+- [X] T098 [P] Crear `.fabrica/fabrica.toml` propio de la fábrica para el dogfooding (pytest, ruff, mypy) según la sección «Dogfooding» de contracts/fabrica-toml.md
+- [X] T099 [P] Escribir `tests/integration/test_sin_secretos.py`: después de un recorrido completo con variables `GH_TOKEN` y `ANTHROPIC_API_KEY` de prueba en el entorno, ningún archivo de `.fabrica/estado/` contiene sus valores (FR-042)
+- [X] T100 [P] Actualizar `README.md` con instalación (`uv tool install git+https://github.com/<usuario>/fabrica`), comandos y enlace a `specs/001-nucleo/quickstart.md`
+- [X] T101 Ejecutar los pasos 1–3 y 5–6 de `specs/001-nucleo/quickstart.md` y anotar el resultado en el PR de esta fase. SC-001 (piloto Angular de punta a punta, paso 4) se valida en la fase 3 de `docs/contexto.md`, fuera de esta spec
 
 ---
 

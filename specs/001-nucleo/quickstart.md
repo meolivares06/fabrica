@@ -31,8 +31,8 @@ uv tool install git+https://github.com/<usuario>/fabrica
 fabrica status
 ```
 
-**Esperado**: fuera de un proyecto con `.fabrica/`, `fabrica status` explica que falta la
-configuración y sale con código 1. Dentro de uno sin trabajos, informa que no hay trabajos.
+**Esperado**: `fabrica status` solo lee eventos (no carga la configuración): sin trabajos,
+imprime «No hay trabajos.» y sale con 0, también fuera de un proyecto con `.fabrica/`.
 
 ## 3. Validación de configuración (sin efectos)
 
