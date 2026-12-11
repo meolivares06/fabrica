@@ -220,11 +220,11 @@ con un PR y un comentario por ronda.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T081 [P] [US4] Escribir pruebas en `tests/unit/test_proyecciones.py`: a partir de `eventos.jsonl` arma por trabajo unidad, bloque, etapa actual, intento/ronda, PR y bloqueo; ignora tipos desconocidos (FR-039)
-- [ ] T082 [P] [US4] Escribir pruebas en `tests/integration/test_reanudar.py`: un corte simulado después de cada etapa (y entre push y guardado) se retoma con `run` desde la última etapa completa, sin PR ni comentarios duplicados (FR-029, FR-030)
-- [ ] T083 [P] [US4] Escribir pruebas en `tests/integration/test_rework.py`: guarda la respuesta en `respuestas` y la entrega al agente al retomar la etapa bloqueada; sin respuesta reintenta solo la publicación pendiente si el SHA no cambió; emite `desbloqueado` (data-model.md Trabajo.respuestas, Trabajo.bloqueo)
-- [ ] T084 [P] [US4] Escribir pruebas en `tests/integration/test_merged.py`: con PR mergeado marca el bloque `mergeado`, elimina el worktree y emite `mergeado`; con PR abierto o cerrado sin merge lo informa y no cambia nada (FR-032)
-- [ ] T085 [P] [US4] Escribir pruebas en `tests/integration/test_status.py`: lista trabajos y el detalle de uno con el formato de contracts/cli.md; dos `run` simultáneos sobre el mismo trabajo → el segundo sale con código 3 (FR-033)
+- [X] T081 [P] [US4] Escribir pruebas en `tests/unit/test_proyecciones.py`: a partir de `eventos.jsonl` arma por trabajo unidad, bloque, etapa actual, intento/ronda, PR y bloqueo; ignora tipos desconocidos (FR-039)
+- [X] T082 [P] [US4] Escribir pruebas en `tests/integration/test_reanudar.py`: un corte simulado después de cada etapa (y entre push y guardado) se retoma con `run` desde la última etapa completa, sin PR ni comentarios duplicados (FR-029, FR-030)
+- [X] T083 [P] [US4] Escribir pruebas en `tests/integration/test_rework.py`: guarda la respuesta en `respuestas` y la entrega al agente al retomar la etapa bloqueada; sin respuesta reintenta solo la publicación pendiente si el SHA no cambió; emite `desbloqueado` (data-model.md Trabajo.respuestas, Trabajo.bloqueo)
+- [X] T084 [P] [US4] Escribir pruebas en `tests/integration/test_merged.py`: con PR mergeado marca el bloque `mergeado`, elimina el worktree y emite `mergeado`; con PR abierto o cerrado sin merge lo informa y no cambia nada (FR-032)
+- [X] T085 [P] [US4] Escribir pruebas en `tests/integration/test_status.py`: lista trabajos y el detalle de uno con el formato de contracts/cli.md; dos `run` simultáneos sobre el mismo trabajo → el segundo sale con código 3 (FR-033)
 
 ### Implementation for User Story 4
 
