@@ -18,6 +18,7 @@ from fabrica.etapas._comun import linea_tarea
 from fabrica.infra import git
 from fabrica.infra.lock import TrabajoOcupado, adquirir
 from fabrica.puertos import AlmacenEstado, BusEventos, ContextoTrabajo, ErrorRemoto
+from fabrica.tablero.servidor import crear_servidor
 
 
 def _error(texto: str) -> int:
@@ -275,4 +276,17 @@ def merged(raiz: Path, id: str) -> int:
 
 
 def board(raiz: Path, puerto: int | None) -> int:
-    raise NotImplementedError("board llega con US5")
+    config = arranque.configuracion(raiz)  # trae `tablero.puerto` y `FABRICA_BOARD_PORT`
+    p = config.puerto_tablero if puerto is None else puerto
+    try:
+        srv = crear_servidor(raiz / ".fabrica" / "estado", p)
+    except OSError as e:
+        return _error(f"no se pudo abrir el puerto {p}: {e}")
+    print(f"Tablero en http://127.0.0.1:{p} (solo lectura; Ctrl+C para salir)")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.cerrar()
+    return 0
