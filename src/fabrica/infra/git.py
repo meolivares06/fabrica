@@ -86,8 +86,9 @@ def commits_desde(cwd: Path, desde: str) -> list[Commit]:
     return res
 
 
-def diff(cwd: Path, desde: str, hasta: str = "HEAD") -> str:
-    return _git(cwd, "diff", desde, hasta)
+def diff(cwd: Path, desde: str, hasta: str = "HEAD", contexto: int | None = None) -> str:
+    extra = [] if contexto is None else [f"-U{contexto}"]
+    return _git(cwd, "diff", *extra, desde, hasta)
 
 
 def show(cwd: Path, sha: str, archivo: str) -> str | None:

@@ -22,7 +22,10 @@ def marcadas(*ids: str) -> str:
 def _bloque_completo(ctx: ContextoTrabajo) -> None:
     commit(
         wt(ctx),
-        {"tests/test_saludo.py": "def test_hola(): ...\n", TASKS_MD: marcadas("T002")},
+        {
+            "tests/test_saludo.py": "def test_hola():\n    from app.saludo import HOLA\n    assert HOLA\n",
+            TASKS_MD: marcadas("T002"),
+        },
         "test: saludo (T002)\n\nTDD: rojo",
     )
     commit(
@@ -42,7 +45,7 @@ def _rechazo(ctx: ContextoTrabajo) -> str:
 def test_acepta_un_bloque_con_evidencia(proyecto: Proyecto) -> None:
     ctx = contexto(proyecto, "verificar")
     _bloque_completo(ctx)
-    assert Verificar().ejecutar(ctx) == Ok()
+    assert isinstance(Verificar().ejecutar(ctx), Ok)
 
 
 def test_rechaza_un_worktree_sucio(proyecto: Proyecto) -> None:
@@ -61,7 +64,10 @@ def test_rechaza_una_tarea_marcada_sin_cambios_que_la_respalden(proyecto: Proyec
     ctx = contexto(proyecto, "verificar")
     commit(
         wt(ctx),
-        {"tests/test_saludo.py": "def test_hola(): ...\n", TASKS_MD: marcadas("T002")},
+        {
+            "tests/test_saludo.py": "def test_hola():\n    from app.saludo import HOLA\n    assert HOLA\n",
+            TASKS_MD: marcadas("T002"),
+        },
         "test: saludo (T002)\n\nTDD: rojo",
     )
     commit(wt(ctx), {TASKS_MD: marcadas("T002", "T003")}, "docs: marcar T003")
@@ -84,7 +90,10 @@ def test_rechaza_una_tarea_del_bloque_sin_marcar(proyecto: Proyecto) -> None:
     ctx = contexto(proyecto, "verificar")
     commit(
         wt(ctx),
-        {"tests/test_saludo.py": "def test_hola(): ...\n", TASKS_MD: marcadas("T002")},
+        {
+            "tests/test_saludo.py": "def test_hola():\n    from app.saludo import HOLA\n    assert HOLA\n",
+            TASKS_MD: marcadas("T002"),
+        },
         "test: saludo (T002)\n\nTDD: rojo",
     )
     motivo = _rechazo(ctx)
