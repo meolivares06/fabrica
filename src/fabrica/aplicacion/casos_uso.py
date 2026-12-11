@@ -9,13 +9,15 @@ from pathlib import Path
 
 from fabrica import arranque
 from fabrica.aplicacion.orquestador import recorrer
+from fabrica.aplicacion.proyecciones import VistaTrabajo, proyectar
+from fabrica.config import Configuracion
 from fabrica.dominio import tasks_md
 from fabrica.dominio.eventos import Evento, ahora
-from fabrica.dominio.modelos import Bloque, Trabajo, Unidad, id_trabajo
+from fabrica.dominio.modelos import Bloque, Respuesta, Trabajo, Unidad, id_trabajo
 from fabrica.etapas._comun import linea_tarea
 from fabrica.infra import git
 from fabrica.infra.lock import TrabajoOcupado, adquirir
-from fabrica.puertos import ContextoTrabajo
+from fabrica.puertos import AlmacenEstado, BusEventos, ContextoTrabajo, ErrorRemoto
 
 
 def _error(texto: str) -> int:
@@ -108,23 +110,37 @@ def run(raiz: Path, spec: str, unidad: str, aprobar: bool) -> int:
                     Evento.nuevo("plan_aprobado", id, por="--aprobar" if aprobar else "terminal")
                 )
             if t.bloqueo is None:
-                ctx = ContextoTrabajo(
-                    trabajo=t,
-                    config=config,
-                    unidad=u,
-                    agente=arranque.agente(),
-                    remoto=arranque.remoto(raiz),
-                    gate=arranque.gate(),
-                    almacen=almacen,
-                    bus=bus,
-                )
-                t = recorrer(ctx, arranque.etapas(t.pipeline))
+                t = _recorrer(raiz, config, u, t, almacen, bus)
     except TrabajoOcupado as e:
         print(f"fabrica: {e}", file=sys.stderr)
         return 3
     except git.ErrorGit as e:
         return _error(str(e))
+    return _resultado(id, t)
 
+
+def _recorrer(
+    raiz: Path,
+    config: Configuracion,
+    u: Unidad,
+    t: Trabajo,
+    almacen: AlmacenEstado,
+    bus: BusEventos,
+) -> Trabajo:
+    ctx = ContextoTrabajo(
+        trabajo=t,
+        config=config,
+        unidad=u,
+        agente=arranque.agente(),
+        remoto=arranque.remoto(raiz),
+        gate=arranque.gate(),
+        almacen=almacen,
+        bus=bus,
+    )
+    return recorrer(ctx, arranque.etapas(t.pipeline))
+
+
+def _resultado(id: str, t: Trabajo) -> int:
     if t.bloqueo:
         print(f"\n{id} bloqueado en {t.bloqueo.etapa}: {t.bloqueo.motivo}")
         if t.bloqueo.pregunta:
@@ -132,20 +148,130 @@ def run(raiz: Path, spec: str, unidad: str, aprobar: bool) -> int:
         print(f'Responde con: fabrica rework {id} "<respuesta>"')
         return 2
     if t.pr:
-        print(f"\n{id}: PR en borrador {t.pr.url}")
+        print(f"\n{id}: PR {'listo' if 'ready' in t.publicaciones else 'en borrador'} {t.pr.url}")
     return 0
 
 
+def _o(valor: object) -> object:
+    return "-" if valor is None else valor
+
+
+def _linea(v: VistaTrabajo) -> str:
+    if v.mergeado:
+        estado = "mergeado"
+    elif v.bloqueo:
+        estado = f"BLOQUEADO en {v.bloqueo.etapa}: {v.bloqueo.motivo}"
+    else:
+        estado = f"{v.etapa or '-'} (intento {_o(v.intento)}, ronda {_o(v.ronda)})"
+        estado += " listo" if v.listo else ""
+    return f"{v.id}  {v.unidad}  bloque {_o(v.bloque)}  {estado}  PR {v.pr_url or '-'}"
+
+
+def _detalle(v: VistaTrabajo) -> str:
+    filas = [
+        f"Trabajo: {v.id}",
+        f"Unidad: {v.unidad}",
+        f"Bloque: {_o(v.bloque)}",
+        f"Etapa: {v.etapa or '-'}",
+        f"Intento: {_o(v.intento)}",
+        f"Ronda: {_o(v.ronda)}",
+        f"PR: {v.pr_url or '-'}",
+    ]
+    if v.listo:
+        filas.append("Estado: PR listo para revisión humana")
+    if v.mergeado:
+        filas.append("Estado: mergeado")
+    if v.bloqueo:
+        filas.append(f"Bloqueo: {v.bloqueo.motivo} (etapa {v.bloqueo.etapa})")
+        if v.bloqueo.pregunta:
+            filas.append(f"Pregunta: {v.bloqueo.pregunta}")
+    return "\n".join(filas)
+
+
 def status(raiz: Path, id: str | None) -> int:
-    raise NotImplementedError("status llega con US4")
+    almacen = arranque.almacen(raiz)
+    vistas = proyectar(almacen.eventos())
+    if id is None:
+        print("\n".join(_linea(v) for v in vistas) if vistas else "No hay trabajos.")
+        return 0
+    v = next((v for v in vistas if v.id == id), None)
+    if v is None:
+        return _error(f"no existe el trabajo {id}")
+    print(_detalle(v))
+    return 0
 
 
 def rework(raiz: Path, id: str, respuesta: str | None) -> int:
-    raise NotImplementedError("rework llega con US4")
+    config = arranque.configuracion(raiz)
+    almacen = arranque.almacen(raiz)
+    t = almacen.cargar(id)
+    if t is None:
+        return _error(f"no existe el trabajo {id}")
+    if t.bloqueo is None:
+        return _error(f"{id} no está bloqueado")
+    try:
+        u = _unidad_de_la_base(raiz, t.spec, t.unidad, config.rama_base)
+    except git.ErrorGit as e:
+        return _error(str(e))
+    if isinstance(u, str):
+        return _error(u)
+    bus = arranque.bus(almacen)
+    bus.suscribir(_consola)
+    etapa = t.bloqueo.etapa
+    try:
+        with adquirir(almacen.carpeta(id)):
+            t = t.reemplazar(
+                bloqueo=None,
+                bloque=replace(t.bloque, estado="en_curso"),
+                etapa_actual=etapa,
+                respuestas=t.respuestas + ((Respuesta(respuesta, ahora()),) if respuesta else ()),
+                # una respuesta es información nueva: el builder vuelve a tener todos sus intentos
+                intentos_construccion=0 if etapa == "construir" else t.intentos_construccion,
+            )
+            almacen.guardar(t)
+            datos = {"etapa": etapa, **({"respuesta": respuesta} if respuesta else {})}
+            bus.publicar(Evento.nuevo("desbloqueado", id, **datos))
+            t = _recorrer(raiz, config, u, t, almacen, bus)
+    except TrabajoOcupado as e:
+        print(f"fabrica: {e}", file=sys.stderr)
+        return 3
+    except git.ErrorGit as e:
+        return _error(str(e))
+    return _resultado(id, t)
 
 
 def merged(raiz: Path, id: str) -> int:
-    raise NotImplementedError("merged llega con US4")
+    almacen = arranque.almacen(raiz)
+    t = almacen.cargar(id)
+    if t is None:
+        return _error(f"no existe el trabajo {id}")
+    if t.bloque.estado == "mergeado":
+        print(f"{id} ya estaba registrado como mergeado.")
+        return 0
+    if t.pr is None:
+        return _error(f"{id} no tiene PR: no hay nada que comprobar")
+    try:
+        estado = arranque.remoto(raiz).estado_pr(t.pr)
+    except ErrorRemoto as e:
+        return _error(f"no se pudo consultar el PR en el host: {e}")
+    if estado != "mergeado":
+        print(f"El PR #{t.pr.numero} está {estado}, no mergeado: no se cambió nada.")
+        return 0
+    try:
+        with adquirir(almacen.carpeta(id)):
+            if t.worktree and Path(t.worktree).exists():
+                git.eliminar_worktree(raiz, Path(t.worktree))
+            almacen.guardar(
+                t.reemplazar(bloque=replace(t.bloque, estado="mergeado"), worktree=None)
+            )
+            arranque.bus(almacen).publicar(Evento.nuevo("mergeado", id, numero=t.pr.numero))
+    except TrabajoOcupado as e:
+        print(f"fabrica: {e}", file=sys.stderr)
+        return 3
+    except git.ErrorGit as e:
+        return _error(str(e))
+    print(f"{id}: PR #{t.pr.numero} mergeado; worktree liberado.")
+    return 0
 
 
 def board(raiz: Path, puerto: int | None) -> int:

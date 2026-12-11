@@ -229,8 +229,8 @@ con un PR y un comentario por ronda.
 ### Implementation for User Story 4
 
 - [X] T086 [P] [US4] Implementar `src/fabrica/aplicacion/proyecciones.py`
-- [ ] T087 [US4] Implementar los casos de uso `status`, `rework` y `merged` en `src/fabrica/aplicacion/casos_uso.py` y la reanudación en `run` (data-model.md Trabajo.respuestas, data-model.md Trabajo.bloqueo, data-model.md Bloque.estado)
-- [ ] T088 [US4] Conectar los subcomandos en `src/fabrica/cli.py` con los códigos de salida de contracts/cli.md
+- [X] T087 [US4] Implementar los casos de uso `status`, `rework` y `merged` en `src/fabrica/aplicacion/casos_uso.py` y la reanudación en `run` (data-model.md Trabajo.respuestas, data-model.md Trabajo.bloqueo, data-model.md Bloque.estado)
+- [X] T088 [US4] Conectar los subcomandos en `src/fabrica/cli.py` con los códigos de salida de contracts/cli.md
 
 **Checkpoint**: la persona opera la fábrica completa desde la CLI.
 
