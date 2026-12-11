@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from fabrica.dominio import tasks_md, tdd
+from fabrica.dominio import debilitamiento, tasks_md, tdd
 from fabrica.dominio.globs import coincide
 from fabrica.dominio.modelos import Comando, Ok, Reintentar, ResultadoEtapa
 from fabrica.etapas._comun import diagnostico, huella_preparacion, log, worktree
@@ -65,9 +65,21 @@ class Verificar:
                     "cambia algo más que tasks.md): " + ", ".join(sin_respaldo)
                 )
 
+        # FR-015: estos controles no se desactivan; el TDD necesita el worktree limpio
+        if commits:
+            cfg = ctx.config.pruebas
+            cambios = git.diff(wt, partida, contexto=0)
+            problemas += [
+                f"prueba debilitada, {h}"
+                for h in debilitamiento.detectar(cambios, cfg.globs, cfg.marcadores_debilitamiento)
+            ]
+            if not sucios:
+                problemas += verificar_tdd(ctx)
+
         if problemas:
             return Reintentar("construir", "la verificación falló:\n- " + "\n- ".join(problemas))
-        return Ok()
+        huella = huella_preparacion(wt, ctx.config.preparacion.depende_de)
+        return Ok(cambios={"hash_preparacion": huella})
 
 
 def _preparar(ctx: ContextoTrabajo, wt: Path, huella: str | None) -> tuple[str, str | None]:

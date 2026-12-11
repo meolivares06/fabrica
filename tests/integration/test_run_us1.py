@@ -63,7 +63,10 @@ def _builder(dobles: Dobles, p: Proyecto, informe: dict[str, Any] | None = None)
         "commits": [
             {
                 "mensaje": "test: saludo (T002)\n\nTDD: rojo",
-                "archivos": {"tests/test_saludo.py": "def test_hola(): ...\n", TASKS_MD: hechas},
+                "archivos": {
+                    "tests/test_saludo.py": "def test_hola():\n    from app.saludo import HOLA\n    assert HOLA\n",
+                    TASKS_MD: hechas,
+                },
             },
             {
                 "mensaje": "feat: saludo (T003)\n\nTDD: verde",

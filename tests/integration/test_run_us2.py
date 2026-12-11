@@ -78,7 +78,12 @@ def test_cada_guion_invalido_reintenta_con_el_motivo_y_al_tercero_bloquea(
 ) -> None:
     commits, citas = GUIONES[nombre]
     p = _proyecto(tmp_path)
-    dobles.guion_claude.write_text(json.dumps({"commits": commits}), encoding="utf-8")
+    informe = {
+        "ruta": str(p.raiz / ".fabrica" / "estado" / ID / "ronda-0" / "informe.json"),
+        "contenido": {"estado": "hecho", "tareas": ["T002", "T003"]},
+    }
+    guion = {"commits": commits, "informe": informe}
+    dobles.guion_claude.write_text(json.dumps(guion), encoding="utf-8")
 
     assert casos_uso.run(p.raiz, "001", "US1", aprobar=True) == 2
 

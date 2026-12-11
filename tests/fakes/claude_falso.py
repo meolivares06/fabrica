@@ -56,6 +56,8 @@ def main() -> int:
     for c in guion.get("commits", []):
         _escribir(cwd, c["archivos"])
         subprocess.run(["git", "add", "-A"], cwd=cwd, check=True)
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=cwd).returncode == 0:
+            continue  # un reintento repite el guion: no hay nada nuevo que confirmar
         subprocess.run(["git", "commit", "-q", "-m", c["mensaje"]], cwd=cwd, check=True)
     comandos = []
     for c in guion.get("comandos", []):
