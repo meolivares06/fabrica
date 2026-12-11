@@ -250,9 +250,9 @@ actual y las líneas nuevas en menos de 3 s.
 
 ### Implementation for User Story 5
 
-- [ ] T090 [US5] Implementar `src/fabrica/tablero/servidor.py` con `ThreadingHTTPServer` y SSE que siguen `eventos.jsonl` y el log del agente o comando en curso (research.md R-10) (data-model.md Configuracion.tablero.puerto)
-- [ ] T091 [P] [US5] Crear `src/fabrica/tablero/index.html`: lista de trabajos y bloques, secuencia de etapas con estado, intento/ronda y duración, rol y modelo del agente en curso, log en vivo y motivo de bloqueo; JS sin build y sin acciones
-- [ ] T092 [US5] Conectar `fabrica board [--puerto N]` en `src/fabrica/cli.py` y `src/fabrica/aplicacion/casos_uso.py`
+- [X] T090 [US5] Implementar `src/fabrica/tablero/servidor.py` con `ThreadingHTTPServer` y SSE que siguen `eventos.jsonl` y el log del agente o comando en curso (research.md R-10) (data-model.md Configuracion.tablero.puerto)
+- [X] T091 [P] [US5] Crear `src/fabrica/tablero/index.html`: lista de trabajos y bloques, secuencia de etapas con estado, intento/ronda y duración, rol y modelo del agente en curso, log en vivo y motivo de bloqueo; JS sin build y sin acciones
+- [X] T092 [US5] Conectar `fabrica board [--puerto N]` en `src/fabrica/cli.py` y `src/fabrica/aplicacion/casos_uso.py`
 
 **Checkpoint**: el piloto se sigue desde el navegador.
 

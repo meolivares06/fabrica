@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de PRs</title>
+<style>
+  :root {
+    --fondo: #f6f7f9; --panel: #fff; --texto: #1c2128; --suave: #5b6573; --borde: #d6dae0;
+    --ok: #1a7f37; --curso: #0b5cad; --falla: #b42318; --pendiente: #6b7280; --bloq: #9a5b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #12161b; --panel: #1b2027; --texto: #e6e9ee; --suave: #9aa4b2; --borde: #2f3640;
+      --ok: #4ac26b; --curso: #6cb2ff; --falla: #ff8b81; --pendiente: #9aa4b2; --bloq: #f0b24b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
+  h1 { font-size: 17px; margin: 0; }
+  main { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 16px; padding: 16px; }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 12px; min-width: 0; }
+  h2 { font-size: 14px; margin: 0 0 8px; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .trabajo { display: block; width: 100%; text-align: left; padding: 8px; margin-bottom: 6px; border: 1px solid var(--borde);
+    border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .trabajo[aria-current="true"] { border-color: var(--curso); }
+  .trabajo:focus-visible, a:focus-visible { outline: 2px solid var(--curso); outline-offset: 2px; }
+  .estado { font-size: 13px; color: var(--suave); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--borde); }
+  .ok { color: var(--ok); } .en-curso { color: var(--curso); } .reintentar, .bloqueada { color: var(--bloq); }
+  .falla { color: var(--falla); } .pendiente { color: var(--pendiente); }
+  .bloqueo { border: 1px solid var(--bloq); border-radius: 6px; padding: 8px; margin: 8px 0; }
+  pre { margin: 8px 0 0; padding: 8px; max-height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    background: var(--fondo); border: 1px solid var(--borde); border-radius: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header><h1>Fábrica de PRs</h1><span class="estado" id="conexion" role="status">Conectando…</span></header>
+<main>
+  <section aria-labelledby="t-trabajos"><h2 id="t-trabajos">Trabajos</h2><ul id="lista"></ul></section>
+  <section aria-labelledby="t-detalle"><h2 id="t-detalle">Detalle</h2><div id="detalle">Elige un trabajo.</div></section>
+</main>
+<script>
+"use strict";
+// Solo lectura: esta página únicamente recibe eventos y log; no envía nada al servidor.
+const trabajos = new Map();
+let elegido = null, fuenteLog = null, pendiente = false;
+const el = (tag, texto, clase) => {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+};
+const claseEstado = (s) => s.replace(" ", "-");
+
+function trabajo(id) {
+  if (!trabajos.has(id)) {
+    trabajos.set(id, { id, unidad: "-", bloque: "-", etapas: new Map(), actual: null, agente: null,
+                       bloqueo: null, pr: null, listo: false, mergeado: false });
+  }
+  return trabajos.get(id);
+}
+function etapa(j, nombre) {
+  if (!j.etapas.has(nombre)) j.etapas.set(nombre, { estado: "pendiente", intento: 0, ronda: 0, duracion: null });
+  return j.etapas.get(nombre);
+}
+function aplicar(e) {
+  const j = trabajo(e.trabajo), d = e.datos || {};
+  switch (e.tipo) {
+    case "trabajo_creado":
+      j.unidad = d.unidad; j.bloque = d.bloque;
+      (d.pipeline || []).forEach((n) => etapa(j, n));
+      break;
+    case "etapa_iniciada": {
+      const x = etapa(j, d.etapa);
+      Object.assign(x, { estado: "en curso", intento: d.intento, ronda: d.ronda, duracion: null });
+      j.actual = d.etapa;
+      break;
+    }
+    case "etapa_terminada": {
+      const x = etapa(j, d.etapa);
+      x.estado = { ok: "ok", reintentar: "reintentar", bloquear: "bloqueada" }[d.resultado] || d.resultado;
+      x.duracion = d.duracion_s;
+      break;
+    }
+    case "agente_iniciado": j.agente = { rol: d.rol, modelo: d.modelo, etapa: d.etapa }; break;
+    case "agente_terminado": j.agente = null; break;
+    case "bloqueado": j.bloqueo = d; break;
+    case "desbloqueado": j.bloqueo = null; break;
+    case "pr_abierto": j.pr = d.url; break;
+    case "pr_listo": j.listo = true; break;
+    case "mergeado": j.mergeado = true; break;
+  }
+  pintarPronto();
+}
+function pintarPronto() {
+  if (pendiente) return;
+  pendiente = true;
+  requestAnimationFrame(() => { pendiente = false; pintar(); });
+}
+function resumen(j) {
+  if (j.mergeado) return "mergeado";
+  if (j.bloqueo) return "bloqueado en " + j.bloqueo.etapa;
+  if (j.listo) return "PR listo para revisión humana";
+  return j.actual || "sin empezar";
+}
+function pintar() {
+  const lista = document.getElementById("lista");
+  lista.replaceChildren(...[...trabajos.values()].map((j) => {
+    const li = el("li"), b = el("button", "", "trabajo");
+    b.type = "button";
+    b.append(el("strong", j.id), el("div", `${j.unidad} · ${resumen(j)}`, "estado"));
+    if (j.id === elegido) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => elegir(j.id));
+    li.append(b);
+    return li;
+  }));
+  const j = trabajos.get(elegido), det = document.getElementById("detalle");
+  if (!j) return;
+  const nodos = [el("h3", `${j.id} · ${j.unidad} · bloque ${j.bloque}`)];
+  if (j.bloqueo) {
+    const b = el("div", "", "bloqueo");
+    b.append(el("strong", "Bloqueado: "), document.createTextNode(`${j.bloqueo.motivo} (etapa ${j.bloqueo.etapa})`));
+    if (j.bloqueo.pregunta) b.append(el("div", "Pregunta: " + j.bloqueo.pregunta));
+    nodos.push(b);
+  }
+  if (j.agente) nodos.push(el("p", `Agente en curso: ${j.agente.rol} (${j.agente.modelo}) en ${j.agente.etapa}`));
+  if (j.pr && /^https?:\/\//.test(j.pr)) {
+    const a = el("a", j.pr); a.href = j.pr; a.rel = "noopener noreferrer";
+    nodos.push(el("p", "PR: "), a);
+  }
+  const tabla = el("table"), cab = el("tr");
+  ["Etapa", "Estado", "Intento", "Ronda", "Duración"].forEach((t) => cab.append(el("th", t)));
+  tabla.append(cab);
+  j.etapas.forEach((x, nombre) => {
+    const f = el("tr");
+    f.append(el("td", nombre), el("td", x.estado, claseEstado(x.estado)), el("td", String(x.intento || "-")),
+             el("td", String(x.ronda)), el("td", x.duracion == null ? "-" : x.duracion.toFixed(1) + " s"));
+    tabla.append(f);
+  });
+  const log = document.getElementById("log") || el("pre");
+  log.id = "log"; log.tabIndex = 0; log.setAttribute("aria-label", "Log en vivo");
+  nodos.push(tabla, el("h2", "Log en vivo"), log);
+  det.replaceChildren(...nodos);
+}
+function elegir(id) {
+  elegido = id;
+  if (fuenteLog) fuenteLog.close();
+  document.getElementById("detalle").replaceChildren();
+  pintar();
+  fuenteLog = new EventSource("/api/log/" + encodeURIComponent(id));
+  fuenteLog.onmessage = (m) => {
+    const log = document.getElementById("log");
+    if (!log) return;
+    log.textContent += JSON.parse(m.data) + "\n";
+    log.textContent = log.textContent.split("\n").slice(-1000).join("\n");
+    log.scrollTop = log.scrollHeight;
+  };
+}
+const eventos = new EventSource("/api/eventos");
+eventos.onopen = () => { document.getElementById("conexion").textContent = "En vivo"; };
+eventos.onerror = () => { document.getElementById("conexion").textContent = "Sin conexión; reintentando…"; };
+eventos.onmessage = (m) => { try { aplicar(JSON.parse(m.data)); } catch (_) { /* línea ajena: se ignora */ } };
+</script>
+</body>
+</html>
