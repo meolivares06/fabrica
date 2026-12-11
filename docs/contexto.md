@@ -180,8 +180,8 @@ plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 | 5. US3: revisor independiente, citas, corrección | T068–T080 | ✅ mergeada (PR #10) |
 | 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ✅ mergeada (PR #11) |
 | 7. US5: tablero | T089–T092 | ✅ mergeada (PR #12) |
-| 8. US6: extensión sin tocar el núcleo | T093–T095 | 🔀 rama `001-fase8-us6`, sin push: falta push, PR, CI y merge |
-| 9. Pulido | T096–T101 | ⏭️ siguiente |
+| 8. US6: extensión sin tocar el núcleo | T093–T095 | ✅ mergeada |
+| 9. Pulido | T096–T101 | 🔀 rama `001-fase9-pulido`, sin push: falta push, PR, CI y merge |
 
 **Cómo se trabaja cada fase** (guía, Parte C): `/speckit-implement` de una fase en una rama nueva
 desde `main` (nombre `001-faseN-<tema>`); TDD estricto con un commit `TDD: rojo` (la prueba
@@ -191,9 +191,6 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-1. Comprobar que el PR de `001-fase8-us6` está mergeado (`gh pr list --state all`) y que el CI
-   pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
-2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 9 (T096–T101) en
    `001-fase9-pulido`.
 
 **Notas de la implementación que conviene recordar:**
