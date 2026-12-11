@@ -57,6 +57,10 @@ def _prompt(ctx: ContextoTrabajo, pendientes: list[dict[str, Any]], informe: str
     )
     if diagnostico := _diagnostico_previo(ctx):
         partes.append("## Diagnóstico del intento anterior\n\n" + diagnostico)
+    if t.respuestas:
+        partes.append(
+            "## Respuestas de la persona\n\n" + "\n".join(f"- {r.texto}" for r in t.respuestas)
+        )
     partes.append(f"## Informe\n\nAl terminar, escribe el informe JSON en: {informe}")
     return "\n\n".join(partes) + "\n"
 
