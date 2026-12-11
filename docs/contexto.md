@@ -191,7 +191,9 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-   `001-fase9-pulido`.
+1. Comprobar que el PR de `001-fase9-pulido` está mergeado (`gh pr list --state all`) y que el CI
+   pasó en Ubuntu y Windows. Si sí, `001-nucleo` está completo: instalar con `uv tool install`
+   y seguir con la Parte D del roteiro (proyecto Angular).
 
 **Notas de la implementación que conviene recordar:**
 
