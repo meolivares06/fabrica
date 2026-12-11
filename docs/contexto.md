@@ -178,9 +178,9 @@ plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 | 3. US1: `run` hasta un PR en borrador (gate, agente, remoto, etapas preparar → publicar) | T039–T059 | ✅ mergeada (PR #8) |
 | 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | ✅ mergeada |
 | 5. US3: revisor independiente, citas, corrección | T068–T080 | ✅ mergeada (PR #10) |
-| 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | 🔀 rama `001-fase6-us4`, sin push: falta push, PR, CI y merge |
-| 7. US5: tablero | T089–T092 | ⏭️ siguiente |
-| 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏳ |
+| 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ✅ mergeada (PR #11) |
+| 7. US5: tablero | T089–T092 | 🔀 rama `001-fase7-us5`, sin push: falta push, PR, CI y merge |
+| 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏭️ siguiente |
 | 9. Pulido | T096–T101 | ⏳ |
 
 **Cómo se trabaja cada fase** (guía, Parte C): `/speckit-implement` de una fase en una rama nueva
@@ -191,10 +191,10 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-1. Comprobar que el PR de `001-fase6-us4` está mergeado (`gh pr list --state all`) y que el CI
+1. Comprobar que el PR de `001-fase7-us5` está mergeado (`gh pr list --state all`) y que el CI
    pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
-2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 7 (T089–T092) en
-   `001-fase7-us5`.
+2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 8 (T093–T095) en
+   `001-fase8-us6`.
 
 **Notas de la implementación que conviene recordar:**
 
@@ -239,3 +239,10 @@ y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de traba
   ese código.
 - La reanudación (T082) ya funcionaba desde US1: las pruebas de corte tras cada etapa y entre push
   y PR la fijan, sin cambios de código.
+- US5: `tablero/servidor.py` (`ThreadingHTTPServer` en 127.0.0.1, solo GET, 405 en el resto) y
+  `tablero/index.html` (JS sin build, solo recibe). `/api/eventos` y `/api/log/<id>` son SSE que
+  siguen los archivos cada 0,5 s. Del log del agente (`stream-json`) solo se muestra el texto del
+  asistente y el nombre de las herramientas; los eventos de sistema y de usuario se descartan
+  porque pueden traer el prompt o el entorno, y se tapan los valores de variables sensibles
+  (FR-041, FR-042). La página no se probó en un navegador: solo se comprobó su sintaxis con `node
+  --check` y que no contenga formularios ni peticiones que escriban.
