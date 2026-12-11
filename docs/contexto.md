@@ -179,9 +179,9 @@ plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 | 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | ✅ mergeada |
 | 5. US3: revisor independiente, citas, corrección | T068–T080 | ✅ mergeada (PR #10) |
 | 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ✅ mergeada (PR #11) |
-| 7. US5: tablero | T089–T092 | 🔀 rama `001-fase7-us5`, sin push: falta push, PR, CI y merge |
-| 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏭️ siguiente |
-| 9. Pulido | T096–T101 | ⏳ |
+| 7. US5: tablero | T089–T092 | ✅ mergeada (PR #12) |
+| 8. US6: extensión sin tocar el núcleo | T093–T095 | 🔀 rama `001-fase8-us6`, sin push: falta push, PR, CI y merge |
+| 9. Pulido | T096–T101 | ⏭️ siguiente |
 
 **Cómo se trabaja cada fase** (guía, Parte C): `/speckit-implement` de una fase en una rama nueva
 desde `main` (nombre `001-faseN-<tema>`); TDD estricto con un commit `TDD: rojo` (la prueba
@@ -191,10 +191,10 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-1. Comprobar que el PR de `001-fase7-us5` está mergeado (`gh pr list --state all`) y que el CI
+1. Comprobar que el PR de `001-fase8-us6` está mergeado (`gh pr list --state all`) y que el CI
    pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
-2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 8 (T093–T095) en
-   `001-fase8-us6`.
+2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 9 (T096–T101) en
+   `001-fase9-pulido`.
 
 **Notas de la implementación que conviene recordar:**
 
@@ -246,3 +246,9 @@ y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de traba
   porque pueden traer el prompt o el entorno, y se tapan los valores de variables sensibles
   (FR-041, FR-042). La página no se probó en un navegador: solo se comprobó su sintaxis con `node
   --check` y que no contenga formularios ni peticiones que escriban.
+- US6: `arranque.registrar_etapa(nombre, fabrica)` agrega una etapa al registro; un nombre repetido
+  (incluidas las del núcleo) es un error. Su docstring explica cómo agregar una etapa o una
+  implementación de puerto. Las baterías de `tests/contract/contrato_*.py` ya eran reutilizables:
+  `test_baterias_reutilizables.py` las corre contra implementaciones nuevas en memoria (almacén,
+  bus, remoto, gate sin shell y un agente que interpreta el guion en proceso); esas pruebas
+  pasaron desde que se escribieron.
