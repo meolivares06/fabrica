@@ -246,7 +246,7 @@ actual y las líneas nuevas en menos de 3 s.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T089 [P] [US5] Escribir pruebas en `tests/integration/test_tablero.py`: el servidor escucha solo en `127.0.0.1` y en `FABRICA_BOARD_PORT` o `tablero.puerto` (data-model.md Configuracion.tablero.puerto); `GET /api/trabajos` devuelve la proyección; el SSE de eventos y el de log envían una línea nueva en < 3 s (SC-006); `POST`/`PUT`/`DELETE` responden 405 (FR-041); ninguna respuesta incluye prompts ni variables de entorno
+- [X] T089 [P] [US5] Escribir pruebas en `tests/integration/test_tablero.py`: el servidor escucha solo en `127.0.0.1` y en `FABRICA_BOARD_PORT` o `tablero.puerto` (data-model.md Configuracion.tablero.puerto); `GET /api/trabajos` devuelve la proyección; el SSE de eventos y el de log envían una línea nueva en < 3 s (SC-006); `POST`/`PUT`/`DELETE` responden 405 (FR-041); ninguna respuesta incluye prompts ni variables de entorno
 
 ### Implementation for User Story 5
 
