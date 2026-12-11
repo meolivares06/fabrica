@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from fabrica.dominio.modelos import Bloquear, Ok, Reintentar
+from fabrica.dominio.modelos import Bloquear, Ok, Reintentar, Respuesta
 from fabrica.etapas.corregir import Corregir
 from fabrica.infra import git as g
 from fabrica.puertos import ContextoTrabajo
@@ -152,3 +152,15 @@ def test_registra_el_consumo_del_builder_en_la_correccion(
         "corregir",
     )
     assert registro["tokens_entrada"] == 11
+
+
+def test_las_respuestas_de_la_persona_llegan_al_builder_de_la_correccion(
+    proyecto: Proyecto, dobles: Dobles, tmp_path: Path
+) -> None:
+    ctx = con_trabajo(
+        _ctx([hallazgo("G-1")], proyecto),
+        respuestas=(Respuesta("usa la fecha de creación", "2026-12-11T00:00:00Z"),),
+    )
+    _, visto = _correr(ctx, dobles, tmp_path)
+    assert visto is not None
+    assert "usa la fecha de creación" in visto["stdin"]
