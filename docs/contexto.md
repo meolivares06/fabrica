@@ -1,7 +1,7 @@
 # Contexto y decisiones — Fábrica de PRs
 
 > Documento de traspaso entre sesiones. Resume lo decidido hasta ahora y dónde retomar.
-> Última actualización: 2026-12-10 (estado de 001-nucleo: fase 2a mergeada).
+> Última actualización: 2026-12-10 (estado de 001-nucleo: fase 4 hecha en rama, sin push).
 
 ## Objetivo
 
@@ -175,9 +175,9 @@ plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 | 1. Setup | T001–T006 | ✅ mergeada |
 | 2a. Foundational: modelos, eventos, puertos, config, parser de `tasks.md` | T007–T021 | ✅ mergeada |
 | 2b. Foundational: almacén JSON, bus, lock, git, orquestador, arranque, CLI, dobles de `claude` y `gh` | T022–T038 | ✅ mergeada (PR #7) |
-| 3. US1: `run` hasta un PR en borrador (gate, agente, remoto, etapas preparar → publicar) | T039–T059 | 🔀 rama `001-fase3-us1`, sin push: falta push, PR, CI y merge |
-| 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | ⏭️ siguiente |
-| 5. US3: revisor independiente, citas, corrección | T068–T080 | ⏳ |
+| 3. US1: `run` hasta un PR en borrador (gate, agente, remoto, etapas preparar → publicar) | T039–T059 | ✅ mergeada (PR #8) |
+| 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | 🔀 rama `001-fase4-us2`, sin push: falta push, PR, CI y merge |
+| 5. US3: revisor independiente, citas, corrección | T068–T080 | ⏭️ siguiente |
 | 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ⏳ |
 | 7. US5: tablero | T089–T092 | ⏳ |
 | 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏳ |
@@ -191,10 +191,10 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-1. Comprobar que el PR de `001-fase3-us1` está mergeado (`gh pr list --state all`) y que el CI
+1. Comprobar que el PR de `001-fase4-us2` está mergeado (`gh pr list --state all`) y que el CI
    pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
-2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 4 (T060–T067) en
-   `001-fase4-us2`.
+2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 5 (T068–T080) en
+   `001-fase5-us3`.
 
 **Notas de la implementación que conviene recordar:**
 
@@ -214,3 +214,11 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Al terminar `001-nucleo`:** instalar con `uv tool install git+https://github.com/<usuario>/fabrica`
 y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de trabajo).
+- `verificar` aplica siempre debilitamiento (sobre `git diff -U0` de partida..HEAD) y `verificar_tdd`
+  (reglas del ciclo y ejecución commit por commit); no se pueden desactivar (FR-015). `verificar_tdd`
+  deja el worktree en la rama y con la preparación al día; `Verificar` guarda `hash_preparacion`.
+- Los globs de `.fabrica/` se evalúan con `dominio/globs.py` (`**/` admite cero carpetas).
+- El doble de `claude` omite un commit del guion si no hay cambios, para poder repetir guiones en
+  los reintentos.
+- Las pruebas de integración de `run` son lentas en Windows (`test_run_us2.py`: 4 casos × 3
+  intentos); la suite completa tarda unos 6 minutos.
