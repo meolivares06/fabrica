@@ -1,0 +1,25 @@
+# Dogfooding: la fábrica se construye con la propia fábrica.
+rama_base = "main"
+
+pipeline = ["preparar", "gate_base", "construir", "verificar", "gate",
+            "publicar", "revisar", "corregir", "listo"]
+
+[preparacion]
+depende_de = ["pyproject.toml", "uv.lock"]
+comandos = [{ nombre = "dependencias", cmd = "uv sync", timeout_s = 600 }]
+
+[gate]
+comandos = [
+  { nombre = "ruff", cmd = "uv run ruff check", timeout_s = 300 },
+  { nombre = "mypy", cmd = "uv run mypy src", timeout_s = 600 },
+  { nombre = "pytest", cmd = "uv run pytest", timeout_s = 1800 },
+]
+
+[pruebas]
+globs = ["tests/**/test_*.py"]
+marcadores_debilitamiento = ['@pytest\.mark\.(skip|xfail)', 'pytest\.skip\(']
+puntuales = [{ glob = "tests/**/test_*.py", cmd = "uv run pytest {archivos}", timeout_s = 900 }]
+
+[modelos]
+builder = "claude-sonnet-5-5"
+revisor = "claude-opus-5-5"
