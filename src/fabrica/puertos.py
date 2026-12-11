@@ -68,6 +68,10 @@ class ContextoRevision:
     unidad: Unidad
     diff: str
     ronda: int
+    requisitos: tuple[str, ...] = ()
+    abiertos: tuple[dict[str, Any], ...] = ()  # hallazgos abiertos de la ronda anterior
+    problemas: tuple[str, ...] = ()  # del informe anterior, al pedir su corrección
+    sesion: str | None = None  # sesión del revisor a retomar con esos problemas
 
 
 @dataclass(frozen=True)
@@ -76,6 +80,7 @@ class InformeRevision:
     contraste: tuple[dict[str, Any], ...]
     resumen: str
     sesion: str | None
+    error: str | None = None  # el revisor no dejó un informe legible
 
 
 class Agente(Protocol):

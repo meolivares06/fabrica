@@ -12,10 +12,13 @@ from fabrica.adaptadores.gate_shell import GateShell
 from fabrica.adaptadores.github_gh import GithubGh
 from fabrica.config import Configuracion, ConfiguracionInvalida, cargar
 from fabrica.etapas.construir import Construir
+from fabrica.etapas.corregir import Corregir
 from fabrica.etapas.gate import Gate as EtapaGate
 from fabrica.etapas.gate_base import GateBase
+from fabrica.etapas.listo import Listo
 from fabrica.etapas.preparar import Preparar
 from fabrica.etapas.publicar import Publicar
+from fabrica.etapas.revisar import Revisar
 from fabrica.etapas.verificar import Verificar
 from fabrica.puertos import Agente, AlmacenEstado, BusEventos, Etapa, Gate, RepositorioRemoto
 
@@ -27,6 +30,9 @@ ETAPAS: dict[str, Callable[[], Etapa]] = {
     "verificar": Verificar,
     "gate": EtapaGate,
     "publicar": Publicar,
+    "revisar": Revisar,
+    "corregir": Corregir,
+    "listo": Listo,
 }
 
 

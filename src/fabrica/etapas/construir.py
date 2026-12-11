@@ -11,9 +11,8 @@ from pathlib import Path
 
 import fabrica
 from fabrica.dominio import tasks_md
-from fabrica.dominio.eventos import Evento, ahora
-from fabrica.dominio.modelos import Bloquear, Consumo, Ok, Reintentar, ResultadoEtapa
-from fabrica.etapas._comun import linea_tarea, log, worktree
+from fabrica.dominio.modelos import Bloquear, Ok, Reintentar, ResultadoEtapa
+from fabrica.etapas._comun import documentos, linea_tarea, llamar_agente, requisito, worktree
 from fabrica.puertos import ContextoTrabajo, PedidoAgente
 
 PROMPT_SISTEMA = Path(fabrica.__file__).parent / "prompts" / "builder.md"
@@ -46,19 +45,6 @@ def _seccion(lineas: list[str], titulo: re.Pattern[str]) -> str:
     return "\n".join(res).strip()
 
 
-def _requisito(lineas: list[str], req: str) -> str:
-    """El ítem `- **FR-001**: …` con sus líneas de continuación."""
-    res: list[str] = []
-    for linea in lineas:
-        if linea.startswith(f"- **{req}**"):
-            res.append(linea)
-        elif res and linea.startswith((" ", "\t")):
-            res.append(linea)
-        elif res:
-            break
-    return "\n".join(res)
-
-
 def _diagnostico_previo(ctx: ContextoTrabajo) -> str | None:
     """El motivo del último `Reintentar` hacia construir, si llegó después del último construir."""
     motivo = None
@@ -85,14 +71,10 @@ def _prompt(ctx: ContextoTrabajo, wt: Path, informe: Path) -> str:
     if m := re.fullmatch(r"US(\d+)", ctx.unidad.id):
         partes.append(_seccion(lineas, re.compile(rf"### User Story {m.group(1)}\b")))
     partes.append(_seccion(lineas, re.compile(r"### Edge Cases")))
-    citados = [_requisito(lineas, r) for r in tasks_md.requisitos(spec_md, ctx.unidad)]
+    citados = [requisito(lineas, r) for r in tasks_md.requisitos(spec_md, ctx.unidad)]
     if citados := [c for c in citados if c]:
         partes.append("## Requisitos citados\n\n" + "\n".join(citados))
-    docs = [
-        (carpeta_spec / n).relative_to(wt).as_posix()
-        for n in ("spec.md", "plan.md", "data-model.md", "research.md", "contracts")
-        if (carpeta_spec / n).exists()
-    ]
+    docs = documentos(ctx, wt)
     partes.append(
         "## Documentos de la spec (léelos en el worktree)\n\n" + "\n".join(f"- {d}" for d in docs)
     )
@@ -132,12 +114,9 @@ class Construir:
         puntuales = tuple(
             f"Bash({p.cmd.split('{archivos}')[0].strip()}:*)" for p in ctx.config.pruebas.puntuales
         )
-        ruta = log(ctx, self.nombre)
-        rel = ruta.relative_to(carpeta).as_posix()
-        comunes = {"etapa": self.nombre, "rol": "builder", "modelo": modelo}
-
-        ctx.bus.publicar(Evento.nuevo("agente_iniciado", t.id, **comunes, log=rel))
-        r = ctx.agente.ejecutar(
+        r = llamar_agente(
+            ctx,
+            self.nombre,
             PedidoAgente(
                 rol="builder",
                 modelo=modelo,
@@ -148,35 +127,6 @@ class Construir:
                 herramientas_denegadas=DENEGADAS,
                 prompt_sistema=PROMPT_SISTEMA,
             ),
-            ruta,
-        )
-        ctx.almacen.agregar_consumo(
-            Consumo(
-                trabajo=t.id,
-                bloque=t.bloque.numero,
-                rol="builder",
-                modelo=modelo,
-                etapa=self.nombre,
-                sesion=r.sesion,
-                tokens_entrada=r.tokens_entrada,
-                tokens_salida=r.tokens_salida,
-                tokens_cache=r.tokens_cache,
-                costo_usd=r.costo_usd,
-                duracion_s=r.duracion_s,
-                fecha=ahora(),
-            )
-        )
-        ctx.bus.publicar(
-            Evento.nuevo(
-                "agente_terminado",
-                t.id,
-                **comunes,
-                tokens_entrada=r.tokens_entrada,
-                tokens_salida=r.tokens_salida,
-                costo_usd=r.costo_usd,
-                duracion_s=r.duracion_s,
-                ok=r.ok,
-            )
         )
         if not r.ok:
             return Reintentar(self.nombre, f"el builder terminó con error: {r.error}")
