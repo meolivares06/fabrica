@@ -22,7 +22,7 @@ from fabrica.etapas.revisar import Revisar
 from fabrica.etapas.verificar import Verificar
 from fabrica.puertos import Agente, AlmacenEstado, BusEventos, Etapa, Gate, RepositorioRemoto
 
-# Nombre de etapa → fábrica. Una etapa nueva entra agregando una línea aquí (constitución IX).
+# Nombre de etapa → fábrica. Las etapas propias entran con `registrar_etapa` (constitución IX).
 ETAPAS: dict[str, Callable[[], Etapa]] = {
     "preparar": Preparar,
     "gate_base": GateBase,
@@ -34,6 +34,31 @@ ETAPAS: dict[str, Callable[[], Etapa]] = {
     "corregir": Corregir,
     "listo": Listo,
 }
+
+
+def registrar_etapa(nombre: str, fabrica: Callable[[], Etapa]) -> None:
+    """Agrega una etapa al registro sin tocar el núcleo (FR-036, SC-008).
+
+    Para agregar una etapa:
+
+    1. Escribe una clase con `nombre: str` y `ejecutar(ctx: ContextoTrabajo) -> ResultadoEtapa`
+       (contracts/puertos.md). Devuelve `Ok(cambios={...})`, `Reintentar(volver_a, motivo)` o
+       `Bloquear(motivo, pregunta)`; no escribe `job.json`: el orquestador guarda lo que devuelve.
+    2. Regístrala antes de correr `run`: `registrar_etapa("capturas", Capturas)`.
+    3. Declárala en el pipeline de `.fabrica/fabrica.toml`, en el orden que quieras. La
+       configuración exige los controles obligatorios: `verificar` antes de `gate` y `publicar`,
+       y `revisar` antes de `listo`.
+
+    Para usar otra implementación de un puerto (agente, host de código, gate, almacén o bus),
+    escribe una clase que cumpla el Protocol de `puertos.py`, comprueba que pase la batería de
+    `tests/contract/contrato_<puerto>.py` (ver `test_baterias_reutilizables.py`) y devuélvela
+    desde la función de este módulo que corresponda (`agente`, `remoto`, `gate`, `almacen`, `bus`).
+
+    No se puede reemplazar una etapa ya registrada: el nombre repetido es un error.
+    """
+    if nombre in ETAPAS:
+        raise ValueError(f"la etapa {nombre!r} ya está registrada")
+    ETAPAS[nombre] = fabrica
 
 
 def configuracion(
