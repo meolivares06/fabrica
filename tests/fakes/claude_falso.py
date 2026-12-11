@@ -1,6 +1,7 @@
 """Doble de `claude -p --output-format stream-json`.
 
-Sigue el guion JSON de `$FABRICA_GUION_CLAUDE` dentro del directorio actual (todas las claves son
+Sigue el guion JSON de `$FABRICA_GUION_CLAUDE` (o una lista de guiones, uno por llamada) dentro
+del directorio actual (todas las claves son
 opcionales):
 
     {"archivos": {"ruta": "contenido"},                       # se escriben sin commit
@@ -38,7 +39,15 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     sys.stdin.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     entrada = sys.stdin.read() if not sys.stdin.isatty() else ""
-    guion = json.loads(Path(os.environ["FABRICA_GUION_CLAUDE"]).read_text(encoding="utf-8"))
+    ruta_guion = Path(os.environ["FABRICA_GUION_CLAUDE"])
+    guion = json.loads(ruta_guion.read_text(encoding="utf-8"))
+    if isinstance(
+        guion, list
+    ):  # una lista de guiones: la llamada n usa el n-ésimo (el último repite)
+        contador = ruta_guion.with_name(ruta_guion.name + ".llamadas")
+        n = int(contador.read_text()) if contador.exists() else 0
+        contador.write_text(str(n + 1))
+        guion = guion[min(n, len(guion) - 1)]
     cwd = Path.cwd()
     sesion = guion.get("sesion", "sesion-falsa")
     texto = guion.get("texto_final", "listo")
