@@ -176,9 +176,9 @@ plan y `tasks.md` aprobado (101 tareas). Avance por fase de `tasks.md`:
 | 2a. Foundational: modelos, eventos, puertos, config, parser de `tasks.md` | T007–T021 | ✅ mergeada |
 | 2b. Foundational: almacén JSON, bus, lock, git, orquestador, arranque, CLI, dobles de `claude` y `gh` | T022–T038 | ✅ mergeada (PR #7) |
 | 3. US1: `run` hasta un PR en borrador (gate, agente, remoto, etapas preparar → publicar) | T039–T059 | ✅ mergeada (PR #8) |
-| 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | 🔀 rama `001-fase4-us2`, sin push: falta push, PR, CI y merge |
-| 5. US3: revisor independiente, citas, corrección | T068–T080 | ⏭️ siguiente |
-| 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ⏳ |
+| 4. US2: pruebas debilitadas y verificación TDD commit por commit | T060–T067 | ✅ mergeada |
+| 5. US3: revisor independiente, citas, corrección | T068–T080 | 🔀 rama `001-fase5-us3`, sin push: falta push, PR, CI y merge |
+| 6. US4: `status`, `rework`, `merged`, retomar | T081–T088 | ⏭️ siguiente |
 | 7. US5: tablero | T089–T092 | ⏳ |
 | 8. US6: extensión sin tocar el núcleo | T093–T095 | ⏳ |
 | 9. Pulido | T096–T101 | ⏳ |
@@ -191,10 +191,10 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
 
 **Para retomar en una sesión nueva:**
 
-1. Comprobar que el PR de `001-fase4-us2` está mergeado (`gh pr list --state all`) y que el CI
+1. Comprobar que el PR de `001-fase5-us3` está mergeado (`gh pr list --state all`) y que el CI
    pasó en Ubuntu y Windows. Si no, arreglar eso antes de seguir.
-2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 5 (T068–T080) en
-   `001-fase5-us3`.
+2. `git checkout main && git pull`, y `/speckit-implement` de la Fase 6 (T081–T088) en
+   `001-fase6-us4`.
 
 **Notas de la implementación que conviene recordar:**
 
@@ -202,8 +202,7 @@ rojo, todo salvo la prueba nueva); la persona hace push, abre el PR y hace merge
   Python 3.12 en Windows (el CI). Así aparecieron dos fallas de encoding en los dobles.
 - `Ok(cambios={...})`: una etapa devuelve los campos del trabajo que cambia y el orquestador los
   guarda; la etapa nunca escribe `job.json`.
-- El pipeline exige `revisar` (FR-015) y esa etapa llega con US3: hasta entonces ningún
-  `fabrica.toml` real carga; las pruebas de `run` registran una `revisar` nula.
+- El pipeline exige `revisar` (FR-015); ya existe (US3), así que un `fabrica.toml` real puede cargar.
 - El worktree de cada trabajo vive en `.fabrica/estado/<id>/worktree`; `run` lee `tasks.md` de
   `origin/<base>`, no del checkout local.
 - `verificar` acepta una tarea marcada si algún commit la cita (`(T012)`) y cambia algo más que
@@ -222,3 +221,11 @@ y probar `fabrica status`; después, el piloto Angular (fase 3 del plan de traba
   los reintentos.
 - Las pruebas de integración de `run` son lentas en Windows (`test_run_us2.py`: 4 casos × 3
   intentos); la suite completa tarda unos 6 minutos.
+- US3 (revisión): el revisor general vive en `etapas/revisar.py` (usa el puerto `Agente` con el rol
+  `revisor`, sesión nueva y sin herramientas de escritura salvo `revision.json`). `revisar` valida
+  con `dominio/veredicto.py` y `dominio/citas.py`, escribe `ronda-<n>/hallazgos.json` y comenta una
+  vez por ronda con el marcador `<!-- fabrica:trabajo=<id> ronda=<n> -->`. `corregir` lee el último
+  `hallazgos.json` vigente; si la evidencia de TDD no alcanza devuelve `Reintentar("corregir")`, que
+  el orquestador cuenta como una ronda. `listo` exige gate verde en el SHA actual (`gate/<sha>.json`)
+  y que ese SHA sea el revisado. `etapas/_comun.py` concentra `llamar_agente` (eventos y consumo).
+- El doble de `claude` acepta una lista de guiones, uno por llamada (builder, revisor, corrección…).
