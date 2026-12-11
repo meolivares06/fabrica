@@ -202,7 +202,7 @@ ronda.
 
 - [X] T075 [P] [US3] Implementar `src/fabrica/dominio/citas.py` (validación de citas y contraste, research.md R-13) (data-model.md Hallazgo.cita, data-model.md Hallazgo.archivo, data-model.md Hallazgo.linea_inicio, data-model.md Hallazgo.linea_fin, data-model.md Contraste)
 - [X] T076 [P] [US3] Implementar `src/fabrica/dominio/veredicto.py` (validación de `revision.json` y decisión) (data-model.md Hallazgo.severidad, data-model.md Hallazgo.id, data-model.md Hallazgo.estado, data-model.md Hallazgo.requiere_tdd)
-- [ ] T077 [P] [US3] Crear el prompt base `src/fabrica/prompts/revisor.md` (solo lectura, citas literales, contraste por requisito, `revision.json` según contracts/agentes.md)
+- [X] T077 [P] [US3] Crear el prompt base `src/fabrica/prompts/revisor.md` (solo lectura, citas literales, contraste por requisito, `revision.json` según contracts/agentes.md)
 - [ ] T078 [US3] Implementar el revisor general (puerto `Revisor`) y la etapa `src/fabrica/etapas/revisar.py`; el orquestador escribe `ronda-<n>/hallazgos.json` definitivo (data-model.md Trabajo.sha_revisado, data-model.md Trabajo.sesion_revisor)
 - [ ] T079 [US3] Implementar `src/fabrica/etapas/corregir.py`
 - [ ] T080 [US3] Implementar `src/fabrica/etapas/listo.py` y registrar revisar, corregir y listo en `src/fabrica/arranque.py`
