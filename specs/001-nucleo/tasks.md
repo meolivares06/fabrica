@@ -268,8 +268,8 @@ cambia el flujo con su resultado y aparece en los eventos, sin cambios en `src/f
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T093 [P] [US6] Escribir pruebas en `tests/integration/test_extension.py`: una etapa `capturas` definida en el test y registrada con la API pública de `src/fabrica/arranque.py` corre en la posición del pipeline; su `Bloquear` detiene el trabajo y aparece en `status`; quitarla del pipeline no exige cambios en el núcleo
-- [ ] T094 [P] [US6] Escribir pruebas en `tests/contract/test_baterias_reutilizables.py`: cada batería de `tests/contract/contrato_*.py` se puede ejecutar contra una implementación nueva en memoria definida en el test
+- [X] T093 [P] [US6] Escribir pruebas en `tests/integration/test_extension.py`: una etapa `capturas` definida en el test y registrada con la API pública de `src/fabrica/arranque.py` corre en la posición del pipeline; su `Bloquear` detiene el trabajo y aparece en `status`; quitarla del pipeline no exige cambios en el núcleo
+- [X] T094 [P] [US6] Escribir pruebas en `tests/contract/test_baterias_reutilizables.py`: cada batería de `tests/contract/contrato_*.py` se puede ejecutar contra una implementación nueva en memoria definida en el test
 
 ### Implementation for User Story 6
 
