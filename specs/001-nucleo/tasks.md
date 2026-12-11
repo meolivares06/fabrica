@@ -273,7 +273,7 @@ cambia el flujo con su resultado y aparece en los eventos, sin cambios en `src/f
 
 ### Implementation for User Story 6
 
-- [ ] T095 [US6] Exponer en `src/fabrica/arranque.py` una función pública `registrar_etapa(nombre, fabrica)` y documentar en su docstring cómo agregar una etapa o una implementación de puerto
+- [X] T095 [US6] Exponer en `src/fabrica/arranque.py` una función pública `registrar_etapa(nombre, fabrica)` y documentar en su docstring cómo agregar una etapa o una implementación de puerto
 
 **Checkpoint**: la fábrica crece agregando código (constitución IX).
 
