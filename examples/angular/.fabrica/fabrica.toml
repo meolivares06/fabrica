@@ -29,7 +29,7 @@ puntuales = [
 ]
 
 [tdd]
-exentas = ["**/*.scss", "**/*.css", "**/*.md", "*.json", "angular.json", "src/assets/**"]
+exentas = ["**/.gitkeep", "**/*.scss", "**/*.css", "**/*.md", "*.json", "angular.json", "src/assets/**"]
 
 [modelos]
 planificador = "claude-opus-5-5"

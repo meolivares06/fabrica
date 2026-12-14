@@ -24,12 +24,14 @@ pueden ir sin trailer. Nunca debilites una prueba: nada de `skip`, `only`, `xit`
 borrar o vaciar pruebas.
 
 Cada commit cita en el asunto la tarea que avanza, por ejemplo `feat: listado por fecha (T012)`.
-El trailer va en la última línea del mensaje:
+El trailer va en el último párrafo del mensaje, junto con `Co-Authored-By` si lo agregas (sin
+línea en blanco entre ellos y con `TDD:` primero; separados, git no lo reconoce como trailer):
 
 ```text
 feat: listado por fecha (T012)
 
 TDD: verde
+Co-Authored-By: ...
 ```
 
 ## Cambio mínimo completo
